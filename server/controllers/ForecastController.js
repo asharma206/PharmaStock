@@ -1,0 +1,85 @@
+const Sale = require('../models/Sale');
+const Medicine = require('../models/Medicine');
+
+class ForecastController {
+  static async predictRestocking(req, res) {
+    try {
+      const medicines = await Medicine.find();
+      const now = new Date();
+      const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+
+      const predictions = await Promise.all(medicines.map(async (med) => {
+        const sales = await Sale.find({
+          medicineId: med._id,
+          saleDate: { $gte: lastMonth, $lte: now }
+        });
+
+        const totalSold = sales.reduce((sum, s) => sum + s.quantitySold, 0);
+
+        // === AI-BASED FORECASTING START ===
+        // Simulating a simple linear prediction: future demand = average daily sales * 30 + buffer
+        const days = Math.max((now - lastMonth) / (1000 * 60 * 60 * 24), 1);
+        const avgDailySales = totalSold / days;
+        const predictedMonthlyNeed = Math.ceil(avgDailySales * 30);
+        const buffer = 10; // buffer stock
+        const recommendedRestock = predictedMonthlyNeed + buffer - med.quantity;
+        // === AI-BASED FORECASTING END ===
+
+        return {
+          medicine: med.name,
+          currentStock: med.quantity,
+          predictedMonthlyNeed,
+          recommendedRestock: recommendedRestock > 0 ? recommendedRestock : 0,
+          isRestockNeeded: recommendedRestock > 0
+        };
+      }));
+
+      res.json(predictions);
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  }
+
+  static async generateAlertSummary(req, res) {
+    try {
+      const today = new Date();
+      const nearExpiryThreshold = new Date();
+      nearExpiryThreshold.setDate(today.getDate() + 30);
+
+      const lowStock = await Medicine.find({ quantity: { $lt: 10 } });
+      const nearExpiry = await Medicine.find({ expiryDate: { $lte: nearExpiryThreshold } });
+
+      const now = new Date();
+      const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      const restockPredictions = await Promise.all(
+        (await Medicine.find()).map(async (med) => {
+          const sales = await Sale.find({
+            medicineId: med._id,
+            saleDate: { $gte: lastMonth, $lte: now }
+          });
+          const totalSold = sales.reduce((sum, s) => sum + s.quantitySold, 0);
+          const avgDailySales = totalSold / Math.max((now - lastMonth) / (1000 * 60 * 60 * 24), 1);
+          const predictedMonthlyNeed = Math.ceil(avgDailySales * 30);
+          const buffer = 10;
+          const recommendedRestock = predictedMonthlyNeed + buffer - med.quantity;
+
+          return recommendedRestock > 0 ? {
+            medicine: med.name,
+            currentStock: med.quantity,
+            recommendedRestock
+          } : null;
+        })
+      );
+
+      res.json({
+        lowStock: lowStock.map(m => ({ name: m.name, quantity: m.quantity })),
+        nearExpiry: nearExpiry.map(m => ({ name: m.name, expiryDate: m.expiryDate })),
+        restockNeeded: restockPredictions.filter(p => p !== null)
+      });
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  }
+}
+
+module.exports = ForecastController;
