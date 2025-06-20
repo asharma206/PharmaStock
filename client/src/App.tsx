@@ -7,6 +7,7 @@ import type { Navigation, Authentication } from "@toolpad/core/AppProvider";
 import { firebaseSignOut, onAuthStateChanged } from "./firebase/auth";
 import SessionContext, { type Session } from "./SessionContext";
 import NotificationsIcon from "@mui/icons-material/Notifications";
+import { syncUser } from "./api/user";
 
 const NAVIGATION: Navigation = [
   {
@@ -63,6 +64,14 @@ export default function App() {
     const unsubscribe = onAuthStateChanged(async (user) => {
       if (user) {
         const token = await user.getIdToken();
+
+        try {
+          const response = await syncUser(token);
+          console.log("User synced:", response.user);
+        } catch (err) {
+          console.error("User sync failed:", err);
+        }
+
         setSession({
           user: {
             name: user.name || "",
@@ -74,6 +83,7 @@ export default function App() {
       } else {
         setSession(null);
       }
+
       setLoading(false);
     });
 
