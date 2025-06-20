@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "vite",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "lint-fix": "npx prettier . --write"
   },
   "dependencies": {
     "@emotion/react": "^11",
