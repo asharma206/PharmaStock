@@ -1,7 +1,6 @@
 const Medicine = require("../models/Medicine");
 
 class MedicineController {
-  
   static async getOne(req, res) {
     try {
       const medicine = await Medicine.findById(req.params.id);
@@ -10,10 +9,12 @@ class MedicineController {
       }
       res.json(medicine);
     } catch (error) {
-      res.status(500).json({ message: "Error retrieving medicine", error: error.message });
+      res
+        .status(500)
+        .json({ message: "Error retrieving medicine", error: error.message });
     }
   }
-  
+
   static async getAll(req, res) {
     const meds = await Medicine.find();
     res.json(meds);

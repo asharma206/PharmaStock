@@ -31,8 +31,6 @@ router.get("/low-stock", authenticateToken, AlertController.lowStock);
  */
 router.get("/near-expiry", authenticateToken, AlertController.nearExpiry);
 
-
-
 /**
  * @swagger
  * /alerts:
@@ -129,6 +127,5 @@ router.put("/:id", authenticateToken, AlertController.acknowledge);
  *         description: Alert not found
  */
 router.delete("/:id", authenticateToken, AlertController.delete);
-
 
 module.exports = router;

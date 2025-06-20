@@ -22,18 +22,18 @@ export const useMedicineDataSource = (): DataSource<Medicine> => {
 
   return {
     fields: [
-        { field: "name", headerName: "Name", width: 150 },
-        { field: "batchNumber", headerName: "Batch", width: 120 },
-        { field: "category", headerName: "Category", width: 120 },
-        {
-          field: "expiryDate",
-          headerName: "Expiry Date",
-          type: "date",
-          valueGetter: (value) => value && new Date(value),
-        },
-        { field: "quantity", headerName: "Qty", type: "number", width: 80 },
-        { field: "price", headerName: "Price", type: "number", width: 100 },
-        { field: "supplier", headerName: "Supplier", width: 160 },
+      { field: "name", headerName: "Name", width: 150 },
+      { field: "batchNumber", headerName: "Batch", width: 120 },
+      { field: "category", headerName: "Category", width: 120 },
+      {
+        field: "expiryDate",
+        headerName: "Expiry Date",
+        type: "date",
+        valueGetter: (value) => value && new Date(value),
+      },
+      { field: "quantity", headerName: "Qty", type: "number", width: 80 },
+      { field: "price", headerName: "Price", type: "number", width: 100 },
+      { field: "supplier", headerName: "Supplier", width: 160 },
     ],
 
     getMany: async () => {

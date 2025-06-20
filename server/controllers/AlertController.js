@@ -2,7 +2,6 @@ const Medicine = require("../models/Medicine");
 const Alert = require("../models/Alert");
 
 class AlertController {
-  
   static async lowStock(req, res) {
     const meds = await Medicine.find({ quantity: { $lt: 10 } });
     res.json(meds);
@@ -35,7 +34,9 @@ class AlertController {
     threshold.setDate(now.getDate() + 30);
 
     const lowStockMeds = await Medicine.find({ quantity: { $lt: 10 } });
-    const nearExpiryMeds = await Medicine.find({ expiryDate: { $lte: threshold } });
+    const nearExpiryMeds = await Medicine.find({
+      expiryDate: { $lte: threshold },
+    });
 
     const newAlerts = [];
 

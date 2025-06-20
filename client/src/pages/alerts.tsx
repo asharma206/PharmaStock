@@ -7,11 +7,11 @@ import { Alert } from "../data/alert";
 export default function AlertsCrudPage() {
   const { alertId } = useParams();
   const dataSource = useAlertDataSource();
-  
+
   return (
     <Crud<Alert>
       dataSource={dataSource}
-      dataSourceCache={alertCache}  
+      dataSourceCache={alertCache}
       rootPath="/alerts"
       initialPageSize={25}
       pageTitles={{
