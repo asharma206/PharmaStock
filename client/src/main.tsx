@@ -6,6 +6,8 @@ import Layout from "./layouts/dashboard";
 import DashboardPage from "./pages";
 import InventoryCrudPage from "./pages/inventory";
 import SignInPage from "./pages/signin";
+import AlertsCrudPage from "./pages/alerts";
+import UserProfilePage from "./pages/userProfile";
 
 const router = createBrowserRouter([
   {
@@ -22,6 +24,14 @@ const router = createBrowserRouter([
           {
             path: "inventory/:inventoryId?/*",
             Component: InventoryCrudPage,
+          },
+          {
+            path: "alerts/:alertId?/*",
+            Component: AlertsCrudPage,
+          },
+          {
+            path: "userProfile/:userProfileId?/*",
+            Component: UserProfilePage,
           },
         ],
       },

@@ -6,6 +6,7 @@ import { ReactRouterAppProvider } from "@toolpad/core/react-router";
 import type { Navigation, Authentication } from "@toolpad/core/AppProvider";
 import { firebaseSignOut, onAuthStateChanged } from "./firebase/auth";
 import SessionContext, { type Session } from "./SessionContext";
+import NotificationsIcon from "@mui/icons-material/Notifications";
 
 const NAVIGATION: Navigation = [
   {
@@ -21,6 +22,18 @@ const NAVIGATION: Navigation = [
     title: "Inventory",
     icon: <PersonIcon />,
     pattern: "inventory{/:inventoryId}*",
+  },
+  {
+    segment: "alerts",
+    title: "Alerts",
+    icon: <NotificationsIcon />,
+    pattern: "alerts{/:alertId}*",
+  },
+  {
+    segment: "userProfile",
+    title: "User Profile",
+    icon: <PersonIcon />,
+    pattern: "userProfile{/:userProfileId}*",
   },
 ];
 
