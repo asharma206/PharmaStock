@@ -19,6 +19,31 @@ router.get("/", authenticateToken, MedicineController.getAll);
 
 /**
  * @swagger
+ * /medicines/{id}:
+ *   get:
+ *     summary: Get a medicine by ID
+ *     tags: [Medicines]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Medicine ID
+ *     responses:
+ *       200:
+ *         description: Medicine found
+ *       404:
+ *         description: Medicine not found
+ *       500:
+ *         description: Server error
+ */
+router.get("/:id", authenticateToken, MedicineController.getOne);
+
+/**
+ * @swagger
  * /medicines:
  *   post:
  *     summary: Add a medicine
