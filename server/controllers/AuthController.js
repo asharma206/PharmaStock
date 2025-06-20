@@ -1,8 +1,7 @@
-const jwt = require('jsonwebtoken');
 const User = require('../models/User');
-require('dotenv').config();
 
 class AuthController {
+  // deprecated
   static async register(req, res) {
     try {
       const user = new User(req.body);
@@ -13,6 +12,7 @@ class AuthController {
     }
   }
 
+  // deprecated
   static async login(req, res) {
     const { email, password } = req.body;
     const user = await User.findOne({ email });
@@ -21,6 +21,27 @@ class AuthController {
     }
     const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET);
     res.json({ token });
+  }
+  // Called after Firebase auth to ensure user exists in MongoDB
+  static async syncFirebaseUser(req, res) {
+    try {
+      const { uid, email, name } = req.user;
+
+      let user = await User.findOne({ firebaseUid: uid });
+
+      if (!user) {
+        user = await User.create({
+          firebaseUid: uid,
+          email,
+          name,
+        });
+      }
+
+      res.status(200).json({ message: 'User synced', user });
+    } catch (error) {
+      console.error('Error syncing Firebase user:', error);
+      res.status(500).json({ error: 'Failed to sync user' });
+    }
   }
 }
 
