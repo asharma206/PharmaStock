@@ -60,14 +60,16 @@ export default function App() {
   );
 
   React.useEffect(() => {
-    const unsubscribe = onAuthStateChanged((user) => {
+    const unsubscribe = onAuthStateChanged(async (user) => {
       if (user) {
+        const token = await user.getIdToken();
         setSession({
           user: {
             name: user.name || "",
             email: user.email || "",
             image: user.image || "",
           },
+          token,
         });
       } else {
         setSession(null);
