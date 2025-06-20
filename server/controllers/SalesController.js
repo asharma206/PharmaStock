@@ -1,5 +1,5 @@
-const Sale = require('../models/Sale');
-const Medicine = require('../models/Medicine');
+const Sale = require("../models/Sale");
+const Medicine = require("../models/Medicine");
 
 class SalesController {
   static async recordSale(req, res) {
@@ -7,9 +7,10 @@ class SalesController {
       const { medicineId, quantitySold } = req.body;
 
       const med = await Medicine.findById(medicineId);
-      if (!med) return res.status(404).send('Medicine not found');
+      if (!med) return res.status(404).send("Medicine not found");
 
-      if (med.quantity < quantitySold) return res.status(400).send('Insufficient stock');
+      if (med.quantity < quantitySold)
+        return res.status(400).send("Insufficient stock");
 
       med.quantity -= quantitySold;
       await med.save();
@@ -25,7 +26,7 @@ class SalesController {
 
   static async getSalesHistory(req, res) {
     try {
-      const sales = await Sale.find().populate('medicineId', 'name');
+      const sales = await Sale.find().populate("medicineId", "name");
       res.json(sales);
     } catch (err) {
       res.status(500).json({ error: err.message });

@@ -1,6 +1,6 @@
-const express = require('express');
-const AuthController = require('../controllers/AuthController');
-const authenticateToken = require('../middleware/authMiddleware');
+const express = require("express");
+const AuthController = require("../controllers/AuthController");
+const authenticateToken = require("../middleware/authMiddleware");
 const router = express.Router();
 
 /**
@@ -26,7 +26,7 @@ const router = express.Router();
  *       201:
  *         description: User registered
  */
-router.post('/register', AuthController.register);
+router.post("/register", AuthController.register);
 
 /**
  * @swagger
@@ -49,8 +49,8 @@ router.post('/register', AuthController.register);
  *       200:
  *         description: Returns JWT token
  */
-router.post('/login', AuthController.login);
+router.post("/login", AuthController.login);
 
-router.post('/sync-user', authenticateToken, AuthController.syncFirebaseUser);
+router.post("/sync-user", authenticateToken, AuthController.syncFirebaseUser);
 
 module.exports = router;

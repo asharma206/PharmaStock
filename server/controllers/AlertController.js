@@ -1,4 +1,4 @@
-const Medicine = require('../models/Medicine');
+const Medicine = require("../models/Medicine");
 
 class AlertController {
   static async lowStock(req, res) {

@@ -1,6 +1,6 @@
-const express = require('express');
-const MedicineController = require('../controllers/MedicineController');
-const authenticateToken = require('../middleware/authMiddleware');
+const express = require("express");
+const MedicineController = require("../controllers/MedicineController");
+const authenticateToken = require("../middleware/authMiddleware");
 const router = express.Router();
 
 /**
@@ -15,7 +15,7 @@ const router = express.Router();
  *       200:
  *         description: Medicine list
  */
-router.get('/', authenticateToken, MedicineController.getAll);
+router.get("/", authenticateToken, MedicineController.getAll);
 
 /**
  * @swagger
@@ -35,7 +35,7 @@ router.get('/', authenticateToken, MedicineController.getAll);
  *       201:
  *         description: Medicine created
  */
-router.post('/', authenticateToken, MedicineController.create);
+router.post("/", authenticateToken, MedicineController.create);
 
 /**
  * @swagger
@@ -59,7 +59,7 @@ router.post('/', authenticateToken, MedicineController.create);
  *       200:
  *         description: Medicine updated
  */
-router.put('/:id', authenticateToken, MedicineController.update);
+router.put("/:id", authenticateToken, MedicineController.update);
 
 /**
  * @swagger
@@ -77,6 +77,6 @@ router.put('/:id', authenticateToken, MedicineController.update);
  *       200:
  *         description: Medicine deleted
  */
-router.delete('/:id', authenticateToken, MedicineController.delete);
+router.delete("/:id", authenticateToken, MedicineController.delete);
 
 module.exports = router;

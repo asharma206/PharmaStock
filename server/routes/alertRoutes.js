@@ -1,6 +1,6 @@
-const express = require('express');
-const AlertController = require('../controllers/AlertController');
-const authenticateToken = require('../middleware/authMiddleware');
+const express = require("express");
+const AlertController = require("../controllers/AlertController");
+const authenticateToken = require("../middleware/authMiddleware");
 const router = express.Router();
 
 /**
@@ -15,7 +15,7 @@ const router = express.Router();
  *       200:
  *         description: List of low stock items
  */
-router.get('/low-stock', authenticateToken, AlertController.lowStock);
+router.get("/low-stock", authenticateToken, AlertController.lowStock);
 
 /**
  * @swagger
@@ -29,6 +29,6 @@ router.get('/low-stock', authenticateToken, AlertController.lowStock);
  *       200:
  *         description: List of near expiry items
  */
-router.get('/near-expiry', authenticateToken, AlertController.nearExpiry);
+router.get("/near-expiry", authenticateToken, AlertController.nearExpiry);
 
 module.exports = router;

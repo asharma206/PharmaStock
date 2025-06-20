@@ -1,6 +1,6 @@
-const express = require('express');
-const SalesController = require('../controllers/SalesController');
-const authenticateToken = require('../middleware/authMiddleware');
+const express = require("express");
+const SalesController = require("../controllers/SalesController");
+const authenticateToken = require("../middleware/authMiddleware");
 const router = express.Router();
 
 /**
@@ -26,7 +26,7 @@ const router = express.Router();
  *       201:
  *         description: Sale recorded
  */
-router.post('/', authenticateToken, SalesController.recordSale);
+router.post("/", authenticateToken, SalesController.recordSale);
 
 /**
  * @swagger
@@ -40,6 +40,6 @@ router.post('/', authenticateToken, SalesController.recordSale);
  *       200:
  *         description: Sales data
  */
-router.get('/', authenticateToken, SalesController.getSalesHistory);
+router.get("/", authenticateToken, SalesController.getSalesHistory);
 
 module.exports = router;

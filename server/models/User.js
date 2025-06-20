@@ -1,12 +1,19 @@
 const mongoose = require("mongoose");
 
-const userSchema = new mongoose.Schema({
-  firebaseUid: { type: String, required: true, unique: true },
-  email: { type: String, required: true, unique: true },
-  name: { type: String },
-  role: { type: String, enum: ["admin", "pharmacist"], default: "pharmacist" },
-}, {
-  timestamps: true,
-});
+const userSchema = new mongoose.Schema(
+  {
+    firebaseUid: { type: String, required: true, unique: true },
+    email: { type: String, required: true, unique: true },
+    name: { type: String },
+    role: {
+      type: String,
+      enum: ["admin", "pharmacist"],
+      default: "pharmacist",
+    },
+  },
+  {
+    timestamps: true,
+  },
+);
 
 module.exports = mongoose.model("User", userSchema);

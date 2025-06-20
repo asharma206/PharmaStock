@@ -1,4 +1,4 @@
-const Medicine = require('../models/Medicine');
+const Medicine = require("../models/Medicine");
 
 class MedicineController {
   static async getAll(req, res) {
@@ -13,13 +13,15 @@ class MedicineController {
   }
 
   static async update(req, res) {
-    const med = await Medicine.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const med = await Medicine.findByIdAndUpdate(req.params.id, req.body, {
+      new: true,
+    });
     res.json(med);
   }
 
   static async delete(req, res) {
     await Medicine.findByIdAndDelete(req.params.id);
-    res.send('Medicine deleted');
+    res.send("Medicine deleted");
   }
 }
 

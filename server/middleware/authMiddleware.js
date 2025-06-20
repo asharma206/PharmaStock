@@ -14,14 +14,14 @@
 
 // module.exports = authenticateToken;
 
-const admin = require('../config/firebaseAdmin');
+const admin = require("../config/firebaseAdmin");
 
 async function authenticateToken(req, res, next) {
-  const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(' ')[1];
+  const authHeader = req.headers["authorization"];
+  const token = authHeader && authHeader.split(" ")[1];
 
   if (!token) {
-    return res.status(401).json({ message: 'No token provided' });
+    return res.status(401).json({ message: "No token provided" });
   }
 
   try {
@@ -33,8 +33,8 @@ async function authenticateToken(req, res, next) {
     };
     next();
   } catch (err) {
-    console.error('Invalid Firebase token:', err);
-    res.status(403).json({ message: 'Invalid token' });
+    console.error("Invalid Firebase token:", err);
+    res.status(403).json({ message: "Invalid token" });
   }
 }
 

@@ -1,6 +1,6 @@
-const express = require('express');
-const ForecastController = require('../controllers/ForecastController');
-const authenticateToken = require('../middleware/authMiddleware');
+const express = require("express");
+const ForecastController = require("../controllers/ForecastController");
+const authenticateToken = require("../middleware/authMiddleware");
 const router = express.Router();
 
 /**
@@ -15,7 +15,7 @@ const router = express.Router();
  *       200:
  *         description: Restocking predictions based on sales data
  */
-router.get('/', authenticateToken, ForecastController.predictRestocking);
+router.get("/", authenticateToken, ForecastController.predictRestocking);
 
 /**
  * @swagger
@@ -29,6 +29,10 @@ router.get('/', authenticateToken, ForecastController.predictRestocking);
  *       200:
  *         description: Alert data for dashboard use
  */
-router.get('/alerts', authenticateToken, ForecastController.generateAlertSummary);
+router.get(
+  "/alerts",
+  authenticateToken,
+  ForecastController.generateAlertSummary,
+);
 
 module.exports = router;

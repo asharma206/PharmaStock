@@ -1,4 +1,4 @@
-const User = require('../models/User');
+const User = require("../models/User");
 
 class AuthController {
   // deprecated
@@ -6,7 +6,7 @@ class AuthController {
     try {
       const user = new User(req.body);
       await user.save();
-      res.status(201).send('User registered');
+      res.status(201).send("User registered");
     } catch (error) {
       res.status(400).json({ error: error.message });
     }
@@ -17,7 +17,7 @@ class AuthController {
     const { email, password } = req.body;
     const user = await User.findOne({ email });
     if (!user || !(await user.comparePassword(password))) {
-      return res.status(401).send('Invalid credentials');
+      return res.status(401).send("Invalid credentials");
     }
     const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET);
     res.json({ token });
@@ -37,10 +37,10 @@ class AuthController {
         });
       }
 
-      res.status(200).json({ message: 'User synced', user });
+      res.status(200).json({ message: "User synced", user });
     } catch (error) {
-      console.error('Error syncing Firebase user:', error);
-      res.status(500).json({ error: 'Failed to sync user' });
+      console.error("Error syncing Firebase user:", error);
+      res.status(500).json({ error: "Failed to sync user" });
     }
   }
 }
