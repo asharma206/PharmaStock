@@ -1,161 +1,99 @@
 "use client";
 import { DataModel, DataSource, DataSourceCache } from "@toolpad/core/Crud";
 import { z } from "zod";
+import { useAuthFetch } from "../hooks/useAuthFetch";
 
 export interface Alert extends DataModel {
-  id: number;
-  name: string;
+  id: string; // required for Toolpad
+  type: "low_stock" | "near_expiry";
+  medicineId: string;
+  message: string;
+  status: "active" | "acknowledged";
+  triggeredAt: string;
+  acknowledgedAt?: string;
 }
 
-const INITIAL_ALERTS_STORE: Alert[] = [
-  {
-    id: 1,
-    name: "Low Stock",
-  },
-  {
-    id: 2,
-    name: "Low Stock 2",
-  },
-  {
-    id: 3,
-    name: "Low Stock 3",
-  },
-];
+export const useAlertDataSource = (): DataSource<Alert> => {
+  const authFetch = useAuthFetch();
+  const baseUrl = `${import.meta.env.VITE_API_BASE_URL}/alerts`;
 
-const getAlertsStore = (): Alert[] => {
-  const value = localStorage.getItem("alerts-store");
-  return value ? JSON.parse(value) : INITIAL_ALERTS_STORE;
-};
+  return {
+    fields: [
+      { field: "type", headerName: "Type", width: 120 },
+      { field: "medicineId", headerName: "Medicine ID", width: 180 },
+      { field: "message", headerName: "Message", width: 250 },
+      { field: "status", headerName: "Status", width: 140 },
+      {
+        field: "triggeredAt",
+        headerName: "Triggered At",
+        type: "date",
+        valueGetter: (value) => value && new Date(value),
+        width: 160,
+      },
+      {
+        field: "acknowledgedAt",
+        headerName: "Acknowledged At",
+        type: "date",
+        valueGetter: (value) => value && new Date(value),
+        width: 160,
+      },
+    ],
 
-const setAlertsStore = (value: Alert[]) => {
-  return localStorage.setItem("alerts-store", JSON.stringify(value));
-};
+    getMany: async () => {
+      const res = await authFetch(baseUrl);
+      if (!res.ok) throw new Error("Failed to fetch alerts");
+      const items = await res.json();
+      return {
+        items: items.map((item: any) => ({ ...item, id: item._id })),
+        itemCount: items.length,
+      };
+    },
 
-export const alertsDataSource: DataSource<Alert> = {
-  fields: [
-    { field: "id", headerName: "ID" },
-    { field: "name", headerName: "Name", width: 140 },
-  ],
-  getMany: async ({ paginationModel, filterModel, sortModel }) => {
-    const alertsStore = getAlertsStore();
+    getOne: async (id) => {
+      const res = await authFetch(`${baseUrl}/${id}`);
+      if (!res.ok) throw new Error("Failed to fetch alert");
+      const item = await res.json();
+      return { ...item, id: item._id };
+    },
 
-    let filteredAlerts = [...alertsStore];
-
-    // Apply filters (example only)
-    if (filterModel?.items?.length) {
-      filterModel.items.forEach(({ field, value, operator }) => {
-        if (!field || value == null) {
-          return;
-        }
-
-        filteredAlerts = filteredAlerts.filter((alert) => {
-          const alertValue = alert[field];
-
-          switch (operator) {
-            case "contains":
-              return String(alertValue)
-                .toLowerCase()
-                .includes(String(value).toLowerCase());
-            case "equals":
-              return alertValue === value;
-            case "startsWith":
-              return String(alertValue)
-                .toLowerCase()
-                .startsWith(String(value).toLowerCase());
-            case "endsWith":
-              return String(alertValue)
-                .toLowerCase()
-                .endsWith(String(value).toLowerCase());
-            case ">":
-              return (alertValue as number) > value;
-            case "<":
-              return (alertValue as number) < value;
-            default:
-              return true;
-          }
-        });
+    createOne: async (data) => {
+      const res = await authFetch(baseUrl, {
+        method: "POST",
+        body: JSON.stringify(data),
+        headers: { "Content-Type": "application/json" },
       });
-    }
+      if (!res.ok) throw new Error("Failed to create alert");
+      const item = await res.json();
+      return { ...item, id: item._id };
+    },
 
-    // Apply sorting
-    if (sortModel?.length) {
-      filteredAlerts.sort((a, b) => {
-        for (const { field, sort } of sortModel) {
-          if ((a[field] as number) < (b[field] as number)) {
-            return sort === "asc" ? -1 : 1;
-          }
-          if ((a[field] as number) > (b[field] as number)) {
-            return sort === "asc" ? 1 : -1;
-          }
-        }
-        return 0;
+    updateOne: async (id, data) => {
+      const res = await authFetch(`${baseUrl}/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(data),
+        headers: { "Content-Type": "application/json" },
       });
-    }
+      if (!res.ok) throw new Error("Failed to update alert");
+      const item = await res.json();
+      return { ...item, id: item._id };
+    },
 
-    // Apply pagination
-    const start = paginationModel.page * paginationModel.pageSize;
-    const end = start + paginationModel.pageSize;
-    const paginatedAlerts = filteredAlerts.slice(start, end);
+    deleteOne: async (id) => {
+      const res = await authFetch(`${baseUrl}/${id}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) throw new Error("Failed to delete alert");
+    },
 
-    return {
-      items: paginatedAlerts,
-      itemCount: filteredAlerts.length,
-    };
-  },
-  getOne: async (alertId) => {
-    const alertsStore = getAlertsStore();
-
-    const alertToShow = alertsStore.find(
-      (alert) => alert.id === Number(alertId),
-    );
-
-    if (!alertToShow) {
-      throw new Error("Alert not found");
-    }
-    return alertToShow;
-  },
-  createOne: async (data) => {
-    const alertsStore = getAlertsStore();
-
-    const newAlert = {
-      id: alertsStore.reduce((max, alert) => Math.max(max, alert.id), 0) + 1,
-      ...data,
-    } as Alert;
-
-    setAlertsStore([...alertsStore, newAlert]);
-
-    return newAlert;
-  },
-  updateOne: async (alertId, data) => {
-    const alertsStore = getAlertsStore();
-
-    let updatedAlert: Alert | null = null;
-
-    setAlertsStore(
-      alertsStore.map((alert) => {
-        if (alert.id === Number(alertId)) {
-          updatedAlert = { ...alert, ...data };
-          return updatedAlert;
-        }
-        return alert;
-      }),
-    );
-
-    if (!updatedAlert) {
-      throw new Error("Alert not found");
-    }
-    return updatedAlert;
-  },
-  deleteOne: async (alertId) => {
-    const alertsStore = getAlertsStore();
-
-    setAlertsStore(alertsStore.filter((alert) => alert.id !== Number(alertId)));
-  },
-  validate: z.object({
-    name: z
-      .string({ required_error: "Name is required" })
-      .nonempty("Name is required"),
-  })["~standard"].validate,
+    validate: z.object({
+      type: z.enum(["low_stock", "near_expiry"]),
+      medicineId: z.string().nonempty("Medicine ID required"),
+      message: z.string().nonempty("Message is required"),
+      status: z.enum(["active", "acknowledged"]),
+      triggeredAt: z.string().nonempty("Trigger time required"),
+      acknowledgedAt: z.string().optional(),
+    })["~standard"].validate,
+  };
 };
 
-export const alertsCache = new DataSourceCache();
+export const alertCache = new DataSourceCache();

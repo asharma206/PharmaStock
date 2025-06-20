@@ -50,6 +50,7 @@ export default function SignIn() {
                 email: result.user.email || "",
                 image: result.user.photoURL || "",
               },
+              token: result.user.accessToken || "",
             };
             setSession(userSession);
             navigate(callbackUrl || "/", { replace: true });
