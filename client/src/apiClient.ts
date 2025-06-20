@@ -1,7 +1,7 @@
 export const apiClient = async (
   url: string,
   options: RequestInit = {},
-  token: string
+  token: string,
 ) => {
   return fetch(`${import.meta.env.VITE_API_BASE_URL}${url}`, {
     ...options,
