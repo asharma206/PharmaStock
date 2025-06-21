@@ -7,7 +7,7 @@ import type { Navigation, Authentication } from "@toolpad/core/AppProvider";
 import { firebaseSignOut, onAuthStateChanged } from "./firebase/auth";
 import SessionContext, { type Session } from "./SessionContext";
 import NotificationsIcon from "@mui/icons-material/Notifications";
-import { syncUser } from "./api/user";
+import { useUserApi } from "./api/user";
 
 const NAVIGATION: Navigation = [
   {
@@ -50,6 +50,7 @@ const AUTHENTICATION: Authentication = {
 export default function App() {
   const [session, setSession] = React.useState<Session | null>(null);
   const [loading, setLoading] = React.useState(true);
+  const { syncUser } = useUserApi();
 
   const sessionContextValue = React.useMemo(
     () => ({
@@ -66,8 +67,7 @@ export default function App() {
         const token = await user.getIdToken();
 
         try {
-          const response = await syncUser(token);
-          // console.log("User synced:", response.user);
+          await syncUser();
           console.log("User synced");
         } catch (err) {
           console.error("User sync failed:", err);

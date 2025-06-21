@@ -56,35 +56,6 @@ export const useAlertDataSource = (): DataSource<Alert> => {
       return { ...item, id: item._id };
     },
 
-    createOne: async (data) => {
-      const res = await authFetch(baseUrl, {
-        method: "POST",
-        body: JSON.stringify(data),
-        headers: { "Content-Type": "application/json" },
-      });
-      if (!res.ok) throw new Error("Failed to create alert");
-      const item = await res.json();
-      return { ...item, id: item._id };
-    },
-
-    updateOne: async (id, data) => {
-      const res = await authFetch(`${baseUrl}/${id}`, {
-        method: "PUT",
-        body: JSON.stringify(data),
-        headers: { "Content-Type": "application/json" },
-      });
-      if (!res.ok) throw new Error("Failed to update alert");
-      const item = await res.json();
-      return { ...item, id: item._id };
-    },
-
-    deleteOne: async (id) => {
-      const res = await authFetch(`${baseUrl}/${id}`, {
-        method: "DELETE",
-      });
-      if (!res.ok) throw new Error("Failed to delete alert");
-    },
-
     validate: z.object({
       type: z.enum(["low_stock", "near_expiry"]),
       medicineId: z.string().nonempty("Medicine ID required"),
