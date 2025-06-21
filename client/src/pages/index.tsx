@@ -108,11 +108,7 @@ export default function HomePage() {
   }
 
   return (
-    <PageContainer>
-      <Typography variant="h4" gutterBottom>
-        PharmaStock Dashboard
-      </Typography>
-
+    <PageContainer sx={{ maxWidth: "unset !important" }}>
       {/* Metric Cards */}
       <Grid container spacing={3} mt={1}>
         <Grid item xs={12} md={4}>
@@ -137,7 +133,7 @@ export default function HomePage() {
 
       {/* Charts */}
       <Grid container spacing={3} mt={2}>
-        <Grid item xs={4} md={4} lg={4}>
+        <Grid item size={4}>
           <Paper elevation={3} sx={{ p: 2, minHeight: 360 }}>
             <Typography variant="subtitle2" gutterBottom>
               Inventory by Category
@@ -164,7 +160,7 @@ export default function HomePage() {
           </Paper>
         </Grid>
 
-        <Grid item xs={4} md={4} lg={4}>
+        <Grid item size={4}>
           <Paper elevation={3} sx={{ p: 2, minHeight: 360 }}>
             <Typography variant="subtitle2" gutterBottom>
               Low Stock Medicines
@@ -182,7 +178,7 @@ export default function HomePage() {
           </Paper>
         </Grid>
 
-        <Grid item xs={4} md={4} lg={4}>
+        <Grid item size={4}>
           <Paper elevation={3} sx={{ p: 2, minHeight: 360 }}>
             <Typography variant="subtitle2" gutterBottom>
               Near Expiry Medicines (0-30 Days)
