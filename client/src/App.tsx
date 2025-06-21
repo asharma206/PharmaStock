@@ -67,7 +67,7 @@ export default function App() {
         const token = await user.getIdToken();
 
         try {
-          await syncUser();
+          await syncUser(token);
           console.log("User synced");
         } catch (err) {
           console.error("User sync failed:", err);

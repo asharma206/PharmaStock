@@ -55,5 +55,4 @@ router.post("/sync-user", authenticateToken, AuthController.syncFirebaseUser);
 
 router.get("/me", authenticateToken, AuthController.getMe);
 
-
 module.exports = router;

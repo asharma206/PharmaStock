@@ -14,7 +14,6 @@ export default function UserProfilePage() {
   const [user, setUser] = React.useState<any>(null);
   const { getCurrentUser } = useUserApi();
 
-
   React.useEffect(() => {
     const loadUser = async () => {
       try {

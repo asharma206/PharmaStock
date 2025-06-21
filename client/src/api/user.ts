@@ -1,3 +1,4 @@
+import { apiClient } from "../apiClient";
 import { useAuthFetch } from "../hooks/useAuthFetch";
 
 export interface User {
@@ -11,10 +12,8 @@ export interface User {
 export const useUserApi = () => {
   const authFetch = useAuthFetch();
 
-  const syncUser = async (): Promise<User> => {
-    const res = await authFetch("/auth/sync-user", {
-      method: "POST",
-    });
+  const syncUser = async (token: string): Promise<User> => {
+    const res = await apiClient("/auth/sync-user", { method: "POST" }, token);
 
     if (!res.ok) {
       const error = await res.text();

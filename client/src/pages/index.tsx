@@ -37,7 +37,8 @@ function computeExpiryPieData(meds: any[]) {
 
   meds.forEach((m) => {
     const daysLeft = Math.ceil(
-      (new Date(m.expiryDate).getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
+      (new Date(m.expiryDate).getTime() - today.getTime()) /
+        (1000 * 60 * 60 * 24),
     );
     if (daysLeft <= 7) buckets["0-7d"] += 1;
     else if (daysLeft <= 15) buckets["8-15d"] += 1;
@@ -58,6 +59,7 @@ export default function HomePage() {
   const [alerts, setAlerts] = React.useState<any[]>([]);
   const [categoryData, setCategoryData] = React.useState<any[]>([]);
   const [expiryPie, setExpiryPie] = React.useState<any[]>([]);
+  const [outOfStock, setOutOfStock] = React.useState<any[]>([]);
 
   React.useEffect(() => {
     const loadData = async () => {
@@ -65,13 +67,16 @@ export default function HomePage() {
         const meds = await getAllMedicines();
         setTotalMedicines(meds.length);
 
+        const outOfStockMeds = meds.filter((m) => m.quantity === 0);
+        setOutOfStock(outOfStockMeds);
+
         const lowStockMeds = meds.filter((m) => m.quantity < 10);
         setLowStock(lowStockMeds);
 
         const nearExpiryMeds = meds.filter(
           (m) =>
             new Date(m.expiryDate) <=
-            new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+            new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
         );
         setNearExpiry(nearExpiryMeds);
 
@@ -81,11 +86,11 @@ export default function HomePage() {
         meds.forEach((m) => {
           categoryMap[m.category] = (categoryMap[m.category] || 0) + 1;
         });
-        const pieData = Object.entries(categoryMap).map(([name, value]) => ({
+        const barData = Object.entries(categoryMap).map(([name, value]) => ({
           name,
           value,
         }));
-        setCategoryData(pieData);
+        setCategoryData(barData);
 
         const alertData = await getAllAlerts();
         setAlerts(alertData.filter((a) => a.status === "active"));
@@ -111,22 +116,34 @@ export default function HomePage() {
     <PageContainer sx={{ maxWidth: "unset !important" }}>
       {/* Metric Cards */}
       <Grid container spacing={3} mt={1}>
-        <Grid item xs={12} md={4}>
+        <Grid item size={2}>
           <Paper elevation={3} sx={{ p: 2 }}>
             <Typography variant="subtitle2">Total Medicines</Typography>
             <Typography variant="h5">{totalMedicines}</Typography>
           </Paper>
         </Grid>
-        <Grid item xs={12} md={4}>
+        <Grid item size={2}>
           <Paper elevation={3} sx={{ p: 2 }}>
             <Typography variant="subtitle2">Low Stock</Typography>
             <Typography variant="h5">{lowStock.length}</Typography>
           </Paper>
         </Grid>
-        <Grid item xs={12} md={4}>
+        <Grid item size={2}>
           <Paper elevation={3} sx={{ p: 2 }}>
             <Typography variant="subtitle2">Near Expiry</Typography>
             <Typography variant="h5">{nearExpiry.length}</Typography>
+          </Paper>
+        </Grid>
+        <Grid item size={2}>
+          <Paper elevation={3} sx={{ p: 2 }}>
+            <Typography variant="subtitle2">Out of Stock</Typography>
+            <Typography variant="h5">{outOfStock.length}</Typography>
+          </Paper>
+        </Grid>
+        <Grid item size={2}>
+          <Paper elevation={3} sx={{ p: 2 }}>
+            <Typography variant="subtitle2">Active Alerts</Typography>
+            <Typography variant="h5">{alerts.length}</Typography>
           </Paper>
         </Grid>
       </Grid>
@@ -140,21 +157,20 @@ export default function HomePage() {
             </Typography>
             <Box sx={{ height: 300 }}>
               <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={categoryData}
-                    dataKey="value"
-                    nameKey="name"
-                    outerRadius={100}
-                    label
-                  >
+                <BarChart
+                  layout="vertical"
+                  data={categoryData}
+                  margin={{ top: 10, right: 30, left: 80, bottom: 10 }}
+                >
+                  <XAxis type="number" />
+                  <YAxis dataKey="name" type="category" />
+                  <Tooltip />
+                  <Bar dataKey="value" fill="#8884d8">
                     {categoryData.map((_, i) => (
                       <Cell key={i} fill={COLORS[i % COLORS.length]} />
                     ))}
-                  </Pie>
-                  <Tooltip />
-                  <Legend />
-                </PieChart>
+                  </Bar>
+                </BarChart>
               </ResponsiveContainer>
             </Box>
           </Paper>
@@ -208,9 +224,22 @@ export default function HomePage() {
 
       <Box mt={4}>
         <Typography variant="h6" gutterBottom>
-          Active Alerts
+          Out of Stock Medicines
         </Typography>
-        {alerts.length === 0 ? <ListItem>No active alerts 🎉</ListItem> : alerts.length}
+        <Paper variant="outlined">
+          <List dense>
+            {outOfStock.length === 0 ? (
+              <ListItem>No active alerts 🎉</ListItem>
+            ) : (
+              outOfStock.map((alert) => (
+                <React.Fragment key={alert._id}>
+                  <ListItem>{alert.name}</ListItem>
+                  <Divider />
+                </React.Fragment>
+              ))
+            )}
+          </List>
+        </Paper>
       </Box>
     </PageContainer>
   );

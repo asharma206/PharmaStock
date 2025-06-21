@@ -64,17 +64,20 @@ export default function AlertsCrudPage() {
 
   return (
     <>
-    
-    <Box display="flex" justifyContent="space-between" alignItems="center" p={2}>
-    <Typography variant="h5" gutterBottom>
+      <Box
+        display="flex"
+        justifyContent="space-between"
+        alignItems="center"
+        p={2}
+      >
+        <Typography variant="h5" gutterBottom>
           Alerts
         </Typography>
-      <Button variant="contained" onClick={handleGenerate}>
-        Generate Alerts
-      </Button>
+        <Button variant="contained" onClick={handleGenerate}>
+          Generate Alerts
+        </Button>
       </Box>
       <Box p={2}>
-        
         <TableContainer component={Paper}>
           <Table>
             <TableHead>

@@ -44,7 +44,7 @@ export const useAlertApi = () => {
 
   const updateAlert = async (
     id: string,
-    data: Partial<Alert>
+    data: Partial<Alert>,
   ): Promise<Alert> => {
     const res = await authFetch(`${baseUrl}/${id}`, {
       method: "PUT",
