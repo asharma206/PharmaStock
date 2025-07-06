@@ -184,7 +184,7 @@ export default function HomePage() {
             <Box sx={{ height: 300 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={lowStock}>
-                  <XAxis dataKey="name" />
+                  <XAxis dataKey="name" hide />
                   <YAxis />
                   <Tooltip />
                   <Bar dataKey="quantity" fill="#FF8042" />

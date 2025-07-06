@@ -36,18 +36,66 @@ export const useMedicineDataSource = (): DataSource<Medicine> => {
       { field: "supplier", headerName: "Supplier", width: 160 },
     ],
 
-    getMany: async () => {
+
+    getMany: async ({ paginationModel, filterModel, sortModel }) => {
       const res = await authFetch(baseUrl);
       if (!res.ok) throw new Error("Failed to fetch medicines");
-      const items = await res.json();
+      const rawItems = await res.json();
+    
+      // Format for Toolpad (id field)
+      let items = rawItems.map((item: any) => ({
+        ...item,
+        id: item._id,
+      }));
+    
+      if (filterModel?.items?.length) {
+        filterModel.items.forEach(({ field, value, operator }) => {
+          if (!field || value == null) return;
+    
+          items = items.filter((item) => {
+            const itemValue = item[field];
+            switch (operator) {
+              case "contains":
+                return String(itemValue).toLowerCase().includes(String(value).toLowerCase());
+              case "equals":
+                return itemValue === value;
+              case "startsWith":
+                return String(itemValue).toLowerCase().startsWith(String(value).toLowerCase());
+              case "endsWith":
+                return String(itemValue).toLowerCase().endsWith(String(value).toLowerCase());
+              case ">":
+                return Number(itemValue) > Number(value);
+              case "<":
+                return Number(itemValue) < Number(value);
+              default:
+                return true;
+            }
+          });
+        });
+      }
+    
+      if (sortModel?.length) {
+        const { field, sort } = sortModel[0];
+        items.sort((a, b) => {
+          if (a[field] < b[field]) return sort === "asc" ? -1 : 1;
+          if (a[field] > b[field]) return sort === "asc" ? 1 : -1;
+          return 0;
+        });
+      }
+    
+      // 📄 Pagination
+      const page = paginationModel?.page ?? 0;
+      const pageSize = paginationModel?.pageSize ?? 25;
+      const start = page * pageSize;
+      const end = start + pageSize;
+      const paginatedItems = items.slice(start, end);
+    
       return {
-        items: items.map((item: any) => ({
-          ...item,
-          id: item._id,
-        })),
+        items: paginatedItems,
         itemCount: items.length,
       };
     },
+    
 
     getOne: async (id) => {
       const res = await authFetch(`${baseUrl}/${id}`);

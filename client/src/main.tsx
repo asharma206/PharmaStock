@@ -8,6 +8,7 @@ import InventoryCrudPage from "./pages/inventory";
 import SignInPage from "./pages/signin";
 import AlertsCrudPage from "./pages/alerts";
 import UserProfilePage from "./pages/userProfile";
+import SignUpPage from "./pages/signup";
 
 const router = createBrowserRouter([
   {
@@ -38,6 +39,10 @@ const router = createBrowserRouter([
       {
         path: "/sign-in",
         Component: SignInPage,
+      },
+      {
+        path: "/sign-up",
+        Component: SignUpPage,
       },
     ],
   },

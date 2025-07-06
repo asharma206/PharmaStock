@@ -8,6 +8,7 @@ import {
   signOut,
 } from "firebase/auth";
 import { firebaseAuth } from "./firebaseConfig";
+import { createUserWithEmailAndPassword } from "firebase/auth";
 
 const googleProvider = new GoogleAuthProvider();
 const githubProvider = new GithubAuthProvider();
@@ -98,4 +99,17 @@ export const firebaseSignOut = async () => {
 // Auth state observer
 export const onAuthStateChanged = (callback: (user: any) => void) => {
   return firebaseAuth.onAuthStateChanged(callback);
+};
+
+export const signUpWithCredentials = async (email: string, password: string) => {
+  try {
+    const result = await createUserWithEmailAndPassword(
+      firebaseAuth,
+      email,
+      password,
+    );
+    return { success: true, user: result.user, error: null };
+  } catch (error: any) {
+    return { success: false, user: null, error: error.message };
+  }
 };

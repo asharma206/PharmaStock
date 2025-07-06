@@ -15,9 +15,9 @@ export default function InventoryCrudPage() {
       rootPath="/inventory"
       initialPageSize={25}
       pageTitles={{
-        show: `Inventory ${inventoryId}`,
+        show: "Medicine",
         create: "New Medicine",
-        edit: `Edit Medicine ${inventoryId}`,
+        edit: "Edit Medicine",
       }}
     />
   );
