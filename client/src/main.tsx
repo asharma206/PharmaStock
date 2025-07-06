@@ -9,6 +9,7 @@ import SignInPage from "./pages/signin";
 import AlertsCrudPage from "./pages/alerts";
 import UserProfilePage from "./pages/userProfile";
 import SignUpPage from "./pages/signup";
+import PendingPage from "./pages/pending";
 
 const router = createBrowserRouter([
   {
@@ -43,6 +44,10 @@ const router = createBrowserRouter([
       {
         path: "/sign-up",
         Component: SignUpPage,
+      },
+      {
+        path: "/account-pending",
+        Component: PendingPage,
       },
     ],
   },

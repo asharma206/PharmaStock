@@ -34,6 +34,7 @@ class AuthController {
           firebaseUid: uid,
           email,
           name,
+          role: "pending",
         });
       }
 

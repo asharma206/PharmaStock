@@ -7,8 +7,8 @@ const userSchema = new mongoose.Schema(
     name: { type: String },
     role: {
       type: String,
-      enum: ["admin", "pharmacist"],
-      default: "pharmacist",
+      enum: ["admin", "pharmacist", "pending"],
+      default: "pending",
     },
   },
   {

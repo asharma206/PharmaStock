@@ -12,7 +12,7 @@ export interface User {
 export const useUserApi = () => {
   const authFetch = useAuthFetch();
 
-  const syncUser = async (token: string): Promise<User> => {
+  const syncUser = async (token: string) => {
     const res = await apiClient("/auth/sync-user", { method: "POST" }, token);
 
     if (!res.ok) {

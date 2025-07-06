@@ -6,11 +6,13 @@ import { SignInPage } from "@toolpad/core/SignInPage";
 import { Navigate, useNavigate } from "react-router";
 import { useSession, type Session } from "../SessionContext";
 import { signInWithGoogle, signInWithCredentials } from "../firebase/auth";
+import { useUserApi } from "../api/user";
 
 export default function SignIn() {
   const { session, setSession, loading } = useSession();
   const navigate = useNavigate();
-
+  const [authError, setAuthError] = React.useState<string | null>(null);
+  const { syncUser } = useUserApi();
   if (loading) {
     return <LinearProgress />;
   }
@@ -26,7 +28,9 @@ export default function SignIn() {
         { id: "credentials", name: "Credentials" },
       ]}
       signIn={async (provider, formData, callbackUrl) => {
+        setAuthError(null);
         let result;
+
         try {
           if (provider.id === "google") {
             result = await signInWithGoogle();
@@ -44,18 +48,28 @@ export default function SignIn() {
           }
 
           if (result?.success && result?.user) {
+            const token = await result.user.getIdToken();
+            const { user } = await syncUser(token);
+
+            if (user.role === "pending") {
+              navigate("/account-pending");
+              return { error: "Your account is pending admin approval." };
+            }
+
             const userSession: Session = {
               user: {
-                name: result.user.displayName || "",
-                email: result.user.email || "",
+                name: result.user.displayName || user.name || "",
+                email: result.user.email || user.email || "",
                 image: result.user.photoURL || "",
               },
-              token: result.user.accessToken || "",
+              token,
             };
+
             setSession(userSession);
             navigate(callbackUrl || "/", { replace: true });
             return {};
           }
+
           return { error: result?.error || "Failed to sign in" };
         } catch (error) {
           return {

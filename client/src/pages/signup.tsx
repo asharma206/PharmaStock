@@ -45,7 +45,7 @@ export default function SignUpPage() {
       token,
     });
 
-    navigate("/");
+    navigate("/account-pending");
   };
 
   if (loading) return <CircularProgress />;
