@@ -37,6 +37,12 @@ const NAVIGATION: Navigation = [
     icon: <PersonIcon />,
     pattern: "userProfile{/:userProfileId}*",
   },
+  {
+    segment: "users",
+    title: "User Management",
+    icon: <PersonIcon />,
+    pattern: "users",
+  },
 ];
 
 const BRANDING = {
@@ -75,7 +81,7 @@ export default function App() {
             const error = await res.text();
             throw new Error(`Failed to get user profile: ${error}`);
           }
-      
+
           const userProfile = await res.json();
 
           setSession({
@@ -90,7 +96,6 @@ export default function App() {
         } catch (err) {
           console.error("User sync failed:", err);
         }
-
       } else {
         setSession(null);
       }

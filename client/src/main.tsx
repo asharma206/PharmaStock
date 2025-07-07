@@ -10,6 +10,7 @@ import AlertsCrudPage from "./pages/alerts";
 import UserProfilePage from "./pages/userProfile";
 import SignUpPage from "./pages/signup";
 import PendingPage from "./pages/pending";
+import UserManagementPage from "./pages/userManagement";
 
 const router = createBrowserRouter([
   {
@@ -34,6 +35,10 @@ const router = createBrowserRouter([
           {
             path: "userProfile/:userProfileId?/*",
             Component: UserProfilePage,
+          },
+          {
+            path: "users/:userId?/*",
+            Component: UserManagementPage,
           },
         ],
       },

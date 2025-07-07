@@ -26,11 +26,7 @@ export default function PendingPage() {
           You will be notified once your account is activated.
         </Typography>
 
-        <Button
-          variant="outlined"
-          sx={{ mt: 4 }}
-          onClick={handleLogout}
-        >
+        <Button variant="outlined" sx={{ mt: 4 }} onClick={handleLogout}>
           Log Out
         </Button>
       </Box>

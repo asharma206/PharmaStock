@@ -36,7 +36,6 @@ export const useMedicineDataSource = (): DataSource<Medicine> => {
       { field: "supplier", headerName: "Supplier", width: 160 },
     ],
 
-
     getMany: async ({ paginationModel, filterModel, sortModel }) => {
       const res = await authFetch(baseUrl);
       if (!res.ok) throw new Error("Failed to fetch medicines");
