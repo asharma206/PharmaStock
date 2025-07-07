@@ -26,7 +26,10 @@ export default function SignUpPage() {
     setError(null);
     setSubmitting(true);
 
-    const { success, user, error } = await signUpWithCredentials(email, password);
+    const { success, user, error } = await signUpWithCredentials(
+      email,
+      password,
+    );
 
     if (!success || !user) {
       setError(error || "Sign-up failed.");
@@ -41,6 +44,7 @@ export default function SignUpPage() {
         name: user.displayName || "",
         email: user.email || "",
         image: user.photoURL || "",
+        role: "pending",
       },
       token,
     });
@@ -61,8 +65,18 @@ export default function SignUpPage() {
       }}
     >
       <Container maxWidth="xs">
-        <Box p={4} boxShadow={3} borderRadius={2} sx={{ bgcolor: "background.paper" }}>
-          <Typography variant="h5" align="center" gutterBottom sx={{ fontWeight: "bold" }}>
+        <Box
+          p={4}
+          boxShadow={3}
+          borderRadius={2}
+          sx={{ bgcolor: "background.paper" }}
+        >
+          <Typography
+            variant="h5"
+            align="center"
+            gutterBottom
+            sx={{ fontWeight: "bold" }}
+          >
             Sign Up
           </Typography>
           <Typography variant="body2" align="center" gutterBottom>
@@ -90,7 +104,12 @@ export default function SignUpPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
-            <Button type="submit" variant="contained" fullWidth disabled={submitting}>
+            <Button
+              type="submit"
+              variant="contained"
+              fullWidth
+              disabled={submitting}
+            >
               {submitting ? "Signing Up..." : "Sign Up"}
             </Button>
           </Box>

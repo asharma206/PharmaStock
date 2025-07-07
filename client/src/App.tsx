@@ -8,6 +8,7 @@ import { firebaseSignOut, onAuthStateChanged } from "./firebase/auth";
 import SessionContext, { type Session } from "./SessionContext";
 import NotificationsIcon from "@mui/icons-material/Notifications";
 import { useUserApi } from "./api/user";
+import { apiClient } from "./apiClient";
 
 const NAVIGATION: Navigation = [
   {
@@ -68,19 +69,28 @@ export default function App() {
 
         try {
           await syncUser(token);
-          console.log("User synced");
+          const res = await apiClient("/auth/me", { method: "GET" }, token);
+
+          if (!res.ok) {
+            const error = await res.text();
+            throw new Error(`Failed to get user profile: ${error}`);
+          }
+      
+          const userProfile = await res.json();
+
+          setSession({
+            user: {
+              name: userProfile.name || "",
+              email: userProfile.email || "",
+              image: user.photoURL || "",
+              role: userProfile.role || "",
+            },
+            token,
+          });
         } catch (err) {
           console.error("User sync failed:", err);
         }
 
-        setSession({
-          user: {
-            name: user.name || "",
-            email: user.email || "",
-            image: user.image || "",
-          },
-          token,
-        });
       } else {
         setSession(null);
       }

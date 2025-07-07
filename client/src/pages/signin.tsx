@@ -61,6 +61,7 @@ export default function SignIn() {
                 name: result.user.displayName || user.name || "",
                 email: result.user.email || user.email || "",
                 image: result.user.photoURL || "",
+                role: user.role || "",
               },
               token,
             };

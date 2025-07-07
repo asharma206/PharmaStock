@@ -101,7 +101,10 @@ export const onAuthStateChanged = (callback: (user: any) => void) => {
   return firebaseAuth.onAuthStateChanged(callback);
 };
 
-export const signUpWithCredentials = async (email: string, password: string) => {
+export const signUpWithCredentials = async (
+  email: string,
+  password: string,
+) => {
   try {
     const result = await createUserWithEmailAndPassword(
       firebaseAuth,
