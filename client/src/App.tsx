@@ -9,6 +9,7 @@ import SessionContext, { type Session } from "./SessionContext";
 import NotificationsIcon from "@mui/icons-material/Notifications";
 import { useUserApi } from "./api/user";
 import { apiClient } from "./apiClient";
+import ProtectedLayout from "./layouts/protectedLayout";
 
 const NAVIGATION: Navigation = [
   {
@@ -114,7 +115,9 @@ export default function App() {
       authentication={AUTHENTICATION}
     >
       <SessionContext.Provider value={sessionContextValue}>
-        <Outlet />
+        <ProtectedLayout>
+          <Outlet />
+        </ProtectedLayout>
       </SessionContext.Provider>
     </ReactRouterAppProvider>
   );
