@@ -4,7 +4,7 @@ const Medicine = require("../models/Medicine");
 class SalesController {
   static async recordSale(req, res) {
     try {
-      const { medicineId, quantitySold } = req.body;
+      const { medicineId, quantitySold, saleDate } = req.body;
 
       const med = await Medicine.findById(medicineId);
       if (!med) return res.status(404).send("Medicine not found");
@@ -15,7 +15,7 @@ class SalesController {
       med.quantity -= quantitySold;
       await med.save();
 
-      const sale = new Sale({ medicineId, quantitySold });
+      const sale = new Sale({ medicineId, quantitySold, saleDate });
       await sale.save();
 
       res.status(201).json(sale);

@@ -22,6 +22,9 @@ const router = express.Router();
  *                 type: string
  *               quantitySold:
  *                 type: number
+ *               saleDate:
+ *                 type: string
+ *                 format: date
  *     responses:
  *       201:
  *         description: Sale recorded
