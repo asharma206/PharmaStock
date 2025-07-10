@@ -45,4 +45,37 @@ router.post("/", authenticateToken, SalesController.recordSale);
  */
 router.get("/", authenticateToken, SalesController.getSalesHistory);
 
+/**
+ * @swagger
+ * /sales/summary/month:
+ *   get:
+ *     summary: Get sales summary for the current month
+ *     tags: [Sales]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Summary of total units sold and most selling medicine
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 totalUnitsSold:
+ *                   type: number
+ *                   example: 147
+ *                 mostSelling:
+ *                   type: string
+ *                   example: "Paracetamol"
+ *       401:
+ *         description: Unauthorized - missing or invalid token
+ *       500:
+ *         description: Internal server error
+ */
+router.get(
+  "/summary/month",
+  authenticateToken,
+  SalesController.getMonthlySummary,
+);
+
 module.exports = router;

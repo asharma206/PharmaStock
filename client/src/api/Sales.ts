@@ -10,5 +10,14 @@ export const useSalesApi = () => {
     return res.json();
   };
 
-  return { getAllSales };
+  const getMonthlySummary = async () => {
+    const res = await authFetch(`${baseUrl}/summary/month`);
+    if (!res.ok) throw new Error("Failed to fetch monthly summary");
+    return res.json();
+  };
+
+  return {
+    getAllSales,
+    getMonthlySummary,
+  };
 };

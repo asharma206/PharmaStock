@@ -1,7 +1,6 @@
 const User = require("../models/User");
 const admin = require("firebase-admin");
 
-
 class UserController {
   static async getAllUsers(req, res) {
     const users = await User.find({}, "-password");

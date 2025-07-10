@@ -24,6 +24,7 @@ import {
   ResponsiveContainer,
   Legend,
 } from "recharts";
+import { useSalesApi } from "../api/Sales";
 
 const COLORS = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042", "#AA6AFF"];
 
@@ -51,6 +52,7 @@ function computeExpiryPieData(meds: any[]) {
 export default function HomePage() {
   const { getAllMedicines } = useMedicineApi();
   const { getAllAlerts } = useAlertApi();
+  const { getMonthlySummary } = useSalesApi();
 
   const [loading, setLoading] = React.useState(true);
   const [lowStock, setLowStock] = React.useState<any[]>([]);
@@ -60,6 +62,10 @@ export default function HomePage() {
   const [categoryData, setCategoryData] = React.useState<any[]>([]);
   const [expiryPie, setExpiryPie] = React.useState<any[]>([]);
   const [outOfStock, setOutOfStock] = React.useState<any[]>([]);
+  const [summary, setSummary] = React.useState<{
+    totalUnitsSold: number;
+    mostSelling: string | null;
+  } | null>(null);
 
   React.useEffect(() => {
     const loadData = async () => {
@@ -104,6 +110,12 @@ export default function HomePage() {
     loadData();
   }, []);
 
+  React.useEffect(() => {
+    getMonthlySummary()
+      .then(setSummary)
+      .catch(() => alert("Could not load monthly summary"));
+  }, []);
+
   if (loading) {
     return (
       <PageContainer>
@@ -122,11 +134,15 @@ export default function HomePage() {
             <Box display="flex" gap={10}>
               <Box display="flex" alignItems="center" gap={1}>
                 <Typography variant="subtitle2">Total units sold</Typography>
-                <Typography variant="h5">0</Typography>
+                <Typography variant="h5">
+                  {summary?.totalUnitsSold ?? 0}
+                </Typography>
               </Box>
               <Box display="flex" alignItems="center" gap={1}>
                 <Typography variant="subtitle2">Most selling</Typography>
-                <Typography variant="h5">medicineName</Typography>
+                <Typography variant="h5">
+                  {summary?.mostSelling ?? "—"}
+                </Typography>
               </Box>
             </Box>
           </Paper>
