@@ -7,6 +7,13 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
   const { session, loading } = useSession();
   const location = useLocation();
 
+  const unprotectedRoutes = ["/sign-in", "/sign-up", "/account-pending"];
+  const isPublic = unprotectedRoutes.includes(location.pathname);
+
+  if (isPublic) {
+    return <>{children}</>;
+  }
+
   if (loading) return <LinearProgress />;
 
   if (!session) {
