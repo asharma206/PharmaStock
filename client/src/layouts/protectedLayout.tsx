@@ -3,7 +3,11 @@ import { useSession } from "../SessionContext";
 import { Navigate, useLocation } from "react-router";
 import LinearProgress from "@mui/material/LinearProgress";
 
-export default function ProtectedLayout({ children }: { children: React.ReactNode }) {
+export default function ProtectedLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const { session, loading } = useSession();
   const location = useLocation();
 
@@ -17,10 +21,17 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
   if (loading) return <LinearProgress />;
 
   if (!session) {
-    return <Navigate to={`/sign-in?callbackUrl=${encodeURIComponent(location.pathname)}`} />;
+    return (
+      <Navigate
+        to={`/sign-in?callbackUrl=${encodeURIComponent(location.pathname)}`}
+      />
+    );
   }
 
-  if (session.user.role === "pending" && location.pathname !== "/account-pending") {
+  if (
+    session.user.role === "pending" &&
+    location.pathname !== "/account-pending"
+  ) {
     return <Navigate to="/account-pending" />;
   }
 
