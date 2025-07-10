@@ -116,6 +116,21 @@ export default function HomePage() {
     <PageContainer sx={{ maxWidth: "unset !important" }}>
       {/* Metric Cards */}
       <Grid container spacing={3} mt={1}>
+        <Grid item size={4}>
+          <Paper elevation={3} sx={{ p: 2 }}>
+          <Typography variant="subtitle1">This month's summary</Typography>
+          <Box display="flex" gap={10}>
+          <Box display="flex" alignItems= "center" gap={1}>
+            <Typography variant="subtitle2">Total units sold</Typography>
+            <Typography variant="h5">0</Typography>
+            </Box>
+            <Box display="flex" alignItems="center" gap={1}>
+            <Typography variant="subtitle2">Most selling</Typography>
+            <Typography variant="h5">medicineName</Typography>
+            </Box>
+            </Box>
+          </Paper>
+        </Grid>
         <Grid item size={2}>
           <Paper elevation={3} sx={{ p: 2 }}>
             <Typography variant="subtitle2">Total Medicines</Typography>
@@ -128,12 +143,7 @@ export default function HomePage() {
             <Typography variant="h5">{lowStock.length}</Typography>
           </Paper>
         </Grid>
-        <Grid item size={2}>
-          <Paper elevation={3} sx={{ p: 2 }}>
-            <Typography variant="subtitle2">Near Expiry</Typography>
-            <Typography variant="h5">{nearExpiry.length}</Typography>
-          </Paper>
-        </Grid>
+        
         <Grid item size={2}>
           <Paper elevation={3} sx={{ p: 2 }}>
             <Typography variant="subtitle2">Out of Stock</Typography>
