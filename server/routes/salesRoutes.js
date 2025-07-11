@@ -78,4 +78,25 @@ router.get(
   SalesController.getMonthlySummary,
 );
 
+/**
+ * @swagger
+ * /sales/summary/3months:
+ *   get:
+ *     summary: Get sales summary for the previous three months (excluding current)
+ *     tags: [Sales]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Summary array of month and total units sold for the month
+ *         content:
+ *           application/json:
+ *             
+ */
+router.get(
+    "/summary/3months",
+    authenticateToken,
+    SalesController.getLast3MonthsSummary,
+  );
+
 module.exports = router;

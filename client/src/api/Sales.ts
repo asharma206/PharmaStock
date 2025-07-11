@@ -16,8 +16,17 @@ export const useSalesApi = () => {
     return res.json();
   };
 
+  const getLast3MonthsSummary = async ()=> {
+    const res = await authFetch(`${baseUrl}/summary/3months`);
+    if (!res.ok) throw new Error("Failed to fetch 3 months summary");
+    return res.json();
+  };
+
   return {
     getAllSales,
     getMonthlySummary,
+    getLast3MonthsSummary,
   };
+
+  
 };
