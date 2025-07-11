@@ -12,6 +12,7 @@ import {
 import { PageContainer } from "@toolpad/core/PageContainer";
 import { useMedicineApi } from "../api/medicine";
 import { useAlertApi } from "../api/alert";
+import { useSalesApi } from "../api/Sales";
 import {
   PieChart,
   Pie,
@@ -23,8 +24,10 @@ import {
   YAxis,
   ResponsiveContainer,
   Legend,
+  LineChart, 
+  Line,
+  CartesianGrid,
 } from "recharts";
-import { useSalesApi } from "../api/Sales";
 
 const COLORS = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042", "#AA6AFF"];
 
@@ -53,6 +56,7 @@ export default function HomePage() {
   const { getAllMedicines } = useMedicineApi();
   const { getAllAlerts } = useAlertApi();
   const { getMonthlySummary } = useSalesApi();
+  const { getLast3MonthsSummary } = useSalesApi();
 
   const [loading, setLoading] = React.useState(true);
   const [lowStock, setLowStock] = React.useState<any[]>([]);
@@ -66,6 +70,7 @@ export default function HomePage() {
     totalUnitsSold: number;
     mostSelling: string | null;
   } | null>(null);
+  const [salesTrend, setSalesTrend] = React.useState<any[]>([]);
 
   React.useEffect(() => {
     const loadData = async () => {
@@ -100,6 +105,13 @@ export default function HomePage() {
 
         const alertData = await getAllAlerts();
         setAlerts(alertData.filter((a) => a.status === "active"));
+
+        const data = await getLast3MonthsSummary();
+        const salesTrendData = data.summary.map(item => ({
+          name: item.month,
+          pv: item.totalQuantitySold,
+        }));
+        setSalesTrend(salesTrendData);
       } catch (err) {
         alert("Failed to load dashboard data");
       } finally {
@@ -177,28 +189,43 @@ export default function HomePage() {
       {/* Charts */}
       <Grid container spacing={3} mt={2}>
         <Grid item size={4}>
-          <Paper elevation={3} sx={{ p: 2, minHeight: 360 }}>
+          <Paper elevation={3} sx={{ p: 2, height: 360 }}>
             <Typography variant="subtitle2" gutterBottom>
-              Inventory by Category
+              Sales Trend
             </Typography>
-            <Box sx={{ height: 300 }}>
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  layout="vertical"
-                  data={categoryData}
-                  margin={{ top: 10, right: 30, left: 80, bottom: 10 }}
-                >
-                  <XAxis type="number" />
-                  <YAxis dataKey="name" type="category" />
-                  <Tooltip />
-                  <Bar dataKey="value" fill="#8884d8">
-                    {categoryData.map((_, i) => (
-                      <Cell key={i} fill={COLORS[i % COLORS.length]} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </Box>
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart
+                data={salesTrend}
+                margin={{
+                  top: 5,
+                  right: 30,
+                  left: 20,
+                  bottom: 20,
+                }}
+              >
+                <CartesianGrid stroke="#e0e0e0" strokeDasharray="3 3" />
+                <XAxis dataKey="name" stroke="#555" />
+                <YAxis stroke="#555" />
+                <Tooltip
+                  contentStyle={{ backgroundColor: "#fff", border: "1px solid #ccc" }}
+                  labelStyle={{ color: "#333", fontWeight: 500 }}
+                />
+                <Legend
+                  layout="horizontal"
+                  verticalAlign="bottom"
+                  align="center"
+                />
+                <Line
+                  type="monotone"
+                  dataKey="pv"
+                  name="Units Sold"
+                  stroke="#1976d2"
+                  strokeWidth={3}
+                  dot={{ stroke: "#1976d2", strokeWidth: 2, fill: "#fff" }}
+                  activeDot={{ r: 6 }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
           </Paper>
         </Grid>
 
