@@ -83,6 +83,56 @@ class SalesController {
 
     res.json(summary[0] || { totalUnitsSold: 0, mostSelling: null });
   }
+
+  static async getLast3MonthsSummary(req, res){
+      const now = new Date();
+  
+      const start = new Date(now.getFullYear(), now.getMonth() - 3, 1);
+      const end = new Date(now.getFullYear(), now.getMonth(), 1);
+  
+      const summary = await Sale.aggregate([
+        {
+          $match: {
+            saleDate: {
+              $gte: start,
+              $lt: end
+            }
+          }
+        },
+        {
+          $group: {
+            _id: {
+              year: { $year: "$saleDate" },
+              month: { $month: "$saleDate" }
+            },
+            totalQuantitySold: { $sum: "$quantitySold" }
+          }
+        },
+        {
+          $project: {
+            _id: 0,
+            name: {
+              $concat: [
+                { $toString: "$_id.year" },
+                "-",
+                {
+                  $cond: [
+                    { $lt: ["$_id.month", 10] },
+                    { $concat: ["0", { $toString: "$_id.month" }] },
+                    { $toString: "$_id.month" }
+                  ]
+                }
+              ]
+            },
+            pv: "$totalQuantitySold"
+          }
+        },
+        { $sort: { name: 1 } }
+      ]);
+  
+      res.json(summary);
+    
+  }
 }
 
 module.exports = SalesController;
