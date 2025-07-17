@@ -133,6 +133,27 @@ class SalesController {
       res.json(summary);
     
   }
+
+  static async exportSales(req, res) {
+    const { from, to } = req.query;
+
+    const filter = {};
+
+    if (from || to) {
+      filter.saleDate = {};
+      if (from) filter.saleDate.$gte = new Date(from);
+      if (to) filter.saleDate.$lte = new Date(to);
+    }
+
+    const sales = await Sale.find(filter, {
+      medicineId: 1,
+      quantitySold: 1,
+      saleDate: 1,
+      _id: 0,
+    });
+
+    res.json(sales);
+  }
 }
 
 module.exports = SalesController;

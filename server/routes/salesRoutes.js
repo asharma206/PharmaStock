@@ -1,6 +1,7 @@
 const express = require("express");
 const SalesController = require("../controllers/SalesController");
 const authenticateToken = require("../middleware/authMiddleware");
+const authorizeAdmin = require("../middleware/authorizeAdmin");
 const router = express.Router();
 
 /**
@@ -98,5 +99,9 @@ router.get(
     authenticateToken,
     SalesController.getLast3MonthsSummary,
   );
+
+
+router.get("/export", authenticateToken, authorizeAdmin, SalesController.exportSales);
+
 
 module.exports = router;
