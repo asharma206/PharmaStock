@@ -11,6 +11,7 @@ const salesRoutes = require("./routes/salesRoutes");
 const forecastRoutes = require("./routes/forecastRoutes");
 const userRoutes = require("./routes/userRoutes");
 const app = express();
+const alertScheduler = require("./jobs/alertScheduler");
 
 app.use(cors());
 app.use(express.json());
@@ -24,6 +25,9 @@ app.use("/forecast", forecastRoutes);
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 console.log(`Connecting to MongoDB at ${process.env.PORT}`);
+
+// Start the scheduled alert generator
+alertScheduler.start();
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () =>

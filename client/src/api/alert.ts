@@ -74,7 +74,6 @@ export const useAlertApi = () => {
     const res = await authFetch(`${baseUrl}/generate`, {
       method: "POST",
     });
-    console.log("res ##########", res);
     if (!res.ok) throw new Error("Failed to generate alerts");
   };
 
