@@ -107,9 +107,9 @@ export default function HomePage() {
         setAlerts(alertData.filter((a) => a.status === "active"));
 
         const data = await getLast3MonthsSummary();
-        const salesTrendData = data.summary.map(item => ({
-          name: item.month,
-          pv: item.totalQuantitySold,
+        const salesTrendData = data.map(item => ({
+          name: item.name,
+          pv: item.pv,
         }));
         setSalesTrend(salesTrendData);
       } catch (err) {
