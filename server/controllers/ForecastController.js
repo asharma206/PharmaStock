@@ -116,6 +116,56 @@ class ForecastController {
     const forecasts = await Forecast.find({ medicineId }).sort("date");
     res.json(forecasts);
   }
+
+  static async getSummary(req, res) {
+    try {
+      const forecasts = await Forecast.aggregate([
+        {
+          $group: {
+            _id: "$medicineId",
+            next30dAvg: { $avg: "$predictedQty" },
+            maxDay: { $max: "$predictedQty" },
+            minDay: { $min: "$predictedQty" },
+            trend: {
+              $push: {
+                date: "$date",
+                qty: "$predictedQty",
+              },
+            },
+          },
+        },
+        {
+          $lookup: {
+            from: "medicines",
+            localField: "_id",
+            foreignField: "_id",
+            as: "medicine",
+          },
+        },
+        { $unwind: "$medicine" },
+        {
+          $project: {
+            medicineId: "$_id",
+            name: "$medicine.name",
+            category: "$medicine.category",
+            next30dAvg: 1,
+            maxDay: 1,
+            minDay: 1,
+            trend: { $slice: ["$trend", -30] },
+            stock: "$medicine.quantity",
+            recommendedRestock: {
+              $cond: [{ $lt: ["$medicine.quantity", "$next30dAvg"] }, true, false],
+            },
+          },
+        },
+      ]);
+
+      res.json(forecasts);
+    } catch (error) {
+      console.error("Forecast summary error:", error);
+      res.status(500).json({ error: "Failed to summarize forecasts" });
+    }
+  }
 }
 
 module.exports = ForecastController;
