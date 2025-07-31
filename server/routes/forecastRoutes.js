@@ -35,4 +35,7 @@ router.get(
   ForecastController.generateAlertSummary,
 );
 
+router.post("/bulk", ForecastController.bulkInsert);
+router.get("/:medicineId", ForecastController.getForecastByMedicine);
+
 module.exports = router;

@@ -1,5 +1,6 @@
 const Sale = require("../models/Sale");
 const Medicine = require("../models/Medicine");
+const Forecast = require("../models/Forecast");
 
 class ForecastController {
   static async predictRestocking(req, res) {
@@ -91,6 +92,29 @@ class ForecastController {
     } catch (err) {
       res.status(500).json({ error: err.message });
     }
+  }
+
+  static async bulkInsert(req, res) {
+    const data = req.body;
+
+    if (!Array.isArray(data)) return res.status(400).send("Invalid data format");
+
+    const operations = data.map((entry) => ({
+      updateOne: {
+        filter: { medicineId: entry.medicineId, date: new Date(entry.date) },
+        update: { $set: { predictedQty: entry.predictedQty } },
+        upsert: true,
+      },
+    }));
+
+    await Forecast.bulkWrite(operations);
+    res.status(200).json({ message: "Forecasts updated" });
+  }
+
+  static async getForecastByMedicine(req, res) {
+    const { medicineId } = req.params;
+    const forecasts = await Forecast.find({ medicineId }).sort("date");
+    res.json(forecasts);
   }
 }
 
