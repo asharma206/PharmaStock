@@ -12,7 +12,7 @@ parser.add_argument("--days", type=int, default=365, help="Number of days to for
 args = parser.parse_args()
 
 SALES_API_URL = "http://localhost:5050/sales/export"
-MONGODB_URI = "mongodb+srv://pharmastock:VP50aZlbxy61UlvW@pharmastock.bsitdxz.mongodb.net/pharmastock?retryWrites=true&w=majority&appName=pharmastock"
+MONGODB_URI = ""
 DB_NAME = "pharmastock"
 COLLECTION_NAME = "forecasts"
 EXPORT_FILE = "forecast_results.json"
