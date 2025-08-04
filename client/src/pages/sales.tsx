@@ -6,7 +6,7 @@ import {
   Button,
   CircularProgress,Card, CardContent,
 } from "@mui/material";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, LineChart, Line } from "recharts";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
@@ -23,8 +23,10 @@ export default function SalesPage() {
     null
   );
   const [topMedicines, setTopMedicines] = React.useState<{ _id: string, totalQuantitySold: number }[]>([]);
+  const [dailySalesTrend, setDailySalesTrend] = React.useState<{ _id: string, totalQuantitySold: number }[]>([]);
 
-  const { getTotalQuantitySold, getTopSellingMedicines } = useSalesApi();
+
+  const { getTotalQuantitySold, getTopSellingMedicines,getDailySalesTrend } = useSalesApi();
 
   const fetchTotalQuantity = async () => {
     if (!startDate || !endDate) return;
@@ -60,9 +62,28 @@ export default function SalesPage() {
   }
 };
 
+const fetchDailySalesTrend = async () => {
+  if (!startDate || !endDate) return;
+
+  setLoading(true);
+  try {
+    const data = await getDailySalesTrend(
+      startDate.toISOString(),
+      endDate.toISOString()
+    );
+    setDailySalesTrend(data);
+  } catch (error) {
+    console.error("Failed to fetch daily sales trend", error);
+  } finally {
+    setLoading(false);
+  }
+};
+
     React.useEffect(() => {
         fetchTotalQuantity();
         fetchTopSelling();
+        fetchDailySalesTrend();
+
     }, []);
 
     return (
@@ -84,7 +105,7 @@ export default function SalesPage() {
                             value={endDate}
                             onChange={(newValue) => setEndDate(newValue)}
                         />
-                        <Button variant="contained" onClick={() => { fetchTotalQuantity(); fetchTopSelling(); }}>
+                        <Button variant="contained" onClick={() => { fetchTotalQuantity(); fetchTopSelling(); fetchDailySalesTrend();}}>
                             Apply
                         </Button>
                     </Box>
@@ -121,6 +142,22 @@ export default function SalesPage() {
                 </CardContent>
             </Card>
 
+<Card sx={{ mt: 3 }}>
+  <CardContent>
+    <Typography variant="h6" gutterBottom>
+      Daily Sales Trend
+    </Typography>
+    <ResponsiveContainer width="100%" height={300}>
+      <LineChart data={dailySalesTrend}>
+        <CartesianGrid strokeDasharray="3 3" />
+        <XAxis dataKey="_id" />
+        <YAxis />
+        <Tooltip />
+        <Line dataKey="totalQuantitySold" fill="#82ca9d" />
+      </LineChart>
+    </ResponsiveContainer>
+  </CardContent>
+</Card>
         </Box>
     );
 }

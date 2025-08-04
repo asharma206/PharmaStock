@@ -38,12 +38,21 @@ export const useSalesApi = () => {
   return res.json();
 };
 
+const getDailySalesTrend = async (startDate: string, endDate: string) => {
+  const res = await authFetch(
+    `${baseUrl}/dailySalesTrend?startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}`
+  );
+  if (!res.ok) throw new Error("Failed to fetch daily sales trend");
+  return res.json();
+};
+
   return {
     getAllSales,
     getMonthlySummary,
     getLast3MonthsSummary,
     getTotalQuantitySold,
     getTopSellingMedicines,
+    getDailySalesTrend,
   };
 
   
