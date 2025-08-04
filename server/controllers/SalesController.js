@@ -217,6 +217,37 @@ class SalesController {
     ]);
     res.json(result);
   }
+
+  static async getDailySalesTrend(req, res) {
+    const { startDate, endDate } = req.query;
+    if (!startDate || !endDate) {
+      return res.status(400).json({ message: "Start and end dates are required" });
+    }
+
+    const start = new Date(startDate);
+    const end = new Date(new Date(endDate).setDate(new Date(endDate).getDate() + 1)); // make end inclusive
+
+    const result = await Sale.aggregate([
+      {
+        $match: {
+          saleDate: { $gte: start, $lt: end },
+        },
+      },
+      {
+        $group: {
+          _id: {
+            $dateToString: { format: "%Y-%m-%d", date: "$saleDate" },
+          },
+          totalQuantitySold: { $sum: "$quantitySold" },
+        },
+      },
+      {
+        $sort: { _id: 1 },
+      },
+    ]);
+
+    res.json(result);
+  }
 }
 
 module.exports = SalesController;

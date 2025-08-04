@@ -128,5 +128,9 @@ router.get("/topSelling",
   authenticateToken,
   SalesController.getTopSellingMedicines);
 
+router.get("/dailySalesTrend",
+  authenticateToken,
+  SalesController.getDailySalesTrend);
+
 
 module.exports = router;
