@@ -12,6 +12,7 @@ import { apiClient } from "./apiClient";
 import ProtectedLayout from "./layouts/protectedLayout";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
 import TimelineIcon from '@mui/icons-material/Timeline';
+import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 
 const darkTheme = createTheme({
   palette: {
@@ -82,6 +83,12 @@ const NAVIGATION: Navigation = [
     title: "Alerts",
     icon: <NotificationsIcon />,
     pattern: "alerts{/:alertId}*",
+  },
+  {
+    segment: "sales",
+    title: "Sales",
+    icon: <ShoppingCartIcon />, // or any icon you prefer
+    pattern: "sales",
   },
   {
     segment: "forecasts",
