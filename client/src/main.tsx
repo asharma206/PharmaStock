@@ -13,6 +13,7 @@ import PendingPage from "./pages/pending";
 import UserManagementPage from "./pages/userManagement";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
 import ForecastPage from "./pages/forecast";
+import SalesPage from "./pages/sales";
 
 const theme = createTheme({
   palette: {
@@ -87,7 +88,11 @@ const router = createBrowserRouter([
           {
             path: "forecasts/:medicineId?/*",
             Component: ForecastPage,
-          }
+          },
+          {
+            path: "sales",
+            Component: SalesPage,
+          },
         ],
       },
       {
