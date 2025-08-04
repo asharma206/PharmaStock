@@ -95,10 +95,10 @@ router.get(
  *             
  */
 router.get(
-    "/summary/3months",
-    authenticateToken,
-    SalesController.getLast3MonthsSummary,
-  );
+  "/summary/3months",
+  authenticateToken,
+  SalesController.getLast3MonthsSummary,
+);
 
 
 router.get("/export", SalesController.exportSales);
@@ -119,10 +119,12 @@ router.get("/export", SalesController.exportSales);
  *             
  */
 router.get(
-    "/totalQuantitySold",
-    authenticateToken,
-    SalesController.getTotalQuantitySold,
-  );
+  "/totalQuantitySold",
+  authenticateToken,
+  SalesController.getTotalQuantitySold,
+);
+
+router.get("/topSelling", SalesController.getTopSellingMedicines);
 
 
 module.exports = router;

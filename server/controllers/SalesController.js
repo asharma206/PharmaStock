@@ -84,54 +84,54 @@ class SalesController {
     res.json(summary[0] || { totalUnitsSold: 0, mostSelling: null });
   }
 
-  static async getLast3MonthsSummary(req, res){
-      const now = new Date();
-  
-      const start = new Date(now.getFullYear(), now.getMonth() - 3, 1);
-      const end = new Date(now.getFullYear(), now.getMonth(), 1);
-  
-      const summary = await Sale.aggregate([
-        {
-          $match: {
-            saleDate: {
-              $gte: start,
-              $lt: end
-            }
+  static async getLast3MonthsSummary(req, res) {
+    const now = new Date();
+
+    const start = new Date(now.getFullYear(), now.getMonth() - 3, 1);
+    const end = new Date(now.getFullYear(), now.getMonth(), 1);
+
+    const summary = await Sale.aggregate([
+      {
+        $match: {
+          saleDate: {
+            $gte: start,
+            $lt: end
           }
-        },
-        {
-          $group: {
-            _id: {
-              year: { $year: "$saleDate" },
-              month: { $month: "$saleDate" }
-            },
-            totalQuantitySold: { $sum: "$quantitySold" }
-          }
-        },
-        {
-          $project: {
-            _id: 0,
-            name: {
-              $concat: [
-                { $toString: "$_id.year" },
-                "-",
-                {
-                  $cond: [
-                    { $lt: ["$_id.month", 10] },
-                    { $concat: ["0", { $toString: "$_id.month" }] },
-                    { $toString: "$_id.month" }
-                  ]
-                }
-              ]
-            },
-            pv: "$totalQuantitySold"
-          }
-        },
-        { $sort: { name: 1 } }
-      ]);
-  
-      res.json(summary);
-    
+        }
+      },
+      {
+        $group: {
+          _id: {
+            year: { $year: "$saleDate" },
+            month: { $month: "$saleDate" }
+          },
+          totalQuantitySold: { $sum: "$quantitySold" }
+        }
+      },
+      {
+        $project: {
+          _id: 0,
+          name: {
+            $concat: [
+              { $toString: "$_id.year" },
+              "-",
+              {
+                $cond: [
+                  { $lt: ["$_id.month", 10] },
+                  { $concat: ["0", { $toString: "$_id.month" }] },
+                  { $toString: "$_id.month" }
+                ]
+              }
+            ]
+          },
+          pv: "$totalQuantitySold"
+        }
+      },
+      { $sort: { name: 1 } }
+    ]);
+
+    res.json(summary);
+
   }
 
   static async exportSales(req, res) {
@@ -155,14 +155,14 @@ class SalesController {
     res.json(sales);
   }
 
-  static async getTotalQuantitySold(req,res){
+  static async getTotalQuantitySold(req, res) {
     const { startDate, endDate } = req.query;
-  if (!startDate || !endDate) {
-    return res.status(400).json({ message: "Start and end dates are required" });
-  }
+    if (!startDate || !endDate) {
+      return res.status(400).json({ message: "Start and end dates are required" });
+    }
 
-  const start = new Date(startDate);
-  const end = new Date(new Date(endDate).setDate(new Date(endDate).getDate() + 1)); // make end inclusive
+    const start = new Date(startDate);
+    const end = new Date(new Date(endDate).setDate(new Date(endDate).getDate() + 1)); // make end inclusive
 
     const result = await Sale.aggregate([
       {
@@ -180,6 +180,42 @@ class SalesController {
 
     const totalQuantity = result.length > 0 ? result[0].totalQuantity : 0;
     res.json({ totalQuantity });
+  }
+
+  static async getTopSellingMedicines(req, res) {
+    const { startDate, endDate } = req.query;
+    if (!startDate || !endDate) {
+      return res.status(400).json({ message: "Start and end dates are required" });
+    }
+
+    const start = new Date(startDate);
+    const end = new Date(new Date(endDate).setDate(new Date(endDate).getDate() + 1)); // make end inclusive
+
+    const result = await Sale.aggregate([
+      {
+        $match: {
+          saleDate: { $gte: start, $lt: end },
+        },
+      },
+      {
+        $lookup: {
+          from: "medicines",
+          localField: "medicineId",
+          foreignField: "_id",
+          as: "medicine",
+        },
+      },
+      { $unwind: "$medicine" },
+      {
+        $group: {
+          _id: "$medicine.name",
+          totalQuantitySold: { $sum: "$quantitySold" },
+        },
+      },
+      { $sort: { totalQuantitySold: -1 } },
+      { $limit: 10 },
+    ]);
+    res.json(result);
   }
 }
 
