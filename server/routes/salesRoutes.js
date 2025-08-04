@@ -101,7 +101,7 @@ router.get(
   );
 
 
-router.get("/export", authenticateToken, authorizeAdmin, SalesController.exportSales);
+router.get("/export", SalesController.exportSales);
 
 
 module.exports = router;

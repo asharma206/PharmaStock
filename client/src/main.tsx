@@ -11,6 +11,50 @@ import UserProfilePage from "./pages/userProfile";
 import SignUpPage from "./pages/signup";
 import PendingPage from "./pages/pending";
 import UserManagementPage from "./pages/userManagement";
+import { ThemeProvider, createTheme } from "@mui/material/styles";
+import ForecastPage from "./pages/forecast";
+
+const theme = createTheme({
+  palette: {
+    background: {
+      default: "#f5f5f5",         // App background
+      paper: "#ffffff",           // Cards & panels
+    },
+    primary: {
+      main: "#1976d2",            // Navbar selected item, links
+    },
+    secondary: {
+      main: "#009688",
+    },
+    text: {
+      primary: "#1f1f1f",
+      secondary: "#5f5f5f",
+    },
+  },
+  components: {
+    MuiDrawer: {
+      styleOverrides: {
+        paper: {
+          backgroundColor: "#0D47A1", // ← sidebar background color
+          color: "#ffffff",           // text color in nav
+        },
+      },
+    },
+    MuiListItemButton: {
+      styleOverrides: {
+        root: {
+          "&.Mui-selected": {
+            backgroundColor: "#1976d2",
+            color: "#fff",
+            "&:hover": {
+              backgroundColor: "#1565c0",
+            },
+          },
+        },
+      },
+    },
+  },
+});
 
 const router = createBrowserRouter([
   {
@@ -40,6 +84,10 @@ const router = createBrowserRouter([
             path: "users/:userId?/*",
             Component: UserManagementPage,
           },
+          {
+            path: "forecasts/:medicineId?/*",
+            Component: ForecastPage,
+          }
         ],
       },
       {

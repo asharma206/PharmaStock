@@ -10,6 +10,57 @@ import NotificationsIcon from "@mui/icons-material/Notifications";
 import { useUserApi } from "./api/user";
 import { apiClient } from "./apiClient";
 import ProtectedLayout from "./layouts/protectedLayout";
+import { ThemeProvider, createTheme } from "@mui/material/styles";
+import TimelineIcon from '@mui/icons-material/Timeline';
+
+const darkTheme = createTheme({
+  palette: {
+    mode: 'dark',
+  },
+});
+
+
+const theme = createTheme({
+  palette: {
+    background: {
+      default: "#f5f5f5",         // App background
+      paper: "#ffffff",           // Cards & panels
+    },
+    primary: {
+      main: "#1976d2",            // Navbar selected item, links
+    },
+    secondary: {
+      main: "#009688",
+    },
+    text: {
+      primary: "#1f1f1f",
+      secondary: "#5f5f5f",
+    },
+  },
+  components: {
+    MuiDrawer: {
+      styleOverrides: {
+        paper: {
+          backgroundColor: "#0D47A1", // ← sidebar background color
+          color: "#ffffff",           // text color in nav
+        },
+      },
+    },
+    MuiListItemButton: {
+      styleOverrides: {
+        root: {
+          "&.Mui-selected": {
+            backgroundColor: "#1976d2",
+            color: "#fff",
+            "&:hover": {
+              backgroundColor: "#1565c0",
+            },
+          },
+        },
+      },
+    },
+  },
+});
 
 const NAVIGATION: Navigation = [
   {
@@ -31,6 +82,12 @@ const NAVIGATION: Navigation = [
     title: "Alerts",
     icon: <NotificationsIcon />,
     pattern: "alerts{/:alertId}*",
+  },
+  {
+    segment: "forecasts",
+    title: "Forecasts",
+    icon: <TimelineIcon />,
+    pattern: "forecasts{/:medicineId}*",
   },
   {
     segment: "userProfile",
@@ -113,6 +170,7 @@ export default function App() {
       branding={BRANDING}
       session={session}
       authentication={AUTHENTICATION}
+      // theme={{ light: theme, dark: darkTheme }}
     >
       <SessionContext.Provider value={sessionContextValue}>
         <ProtectedLayout>

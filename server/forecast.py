@@ -6,13 +6,14 @@ import json
 import argparse
 from datetime import datetime
 from pymongo import MongoClient, UpdateOne
+from bson import ObjectId
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--days", type=int, default=365, help="Number of days to forecast")
 args = parser.parse_args()
 
 SALES_API_URL = "http://localhost:5050/sales/export"
-MONGODB_URI = ""
+MONGODB_URI = "mongodb+srv://pharmastock:VP50aZlbxy61UlvW@pharmastock.bsitdxz.mongodb.net/pharmastock?retryWrites=true&w=majority&appName=pharmastock"
 DB_NAME = "pharmastock"
 COLLECTION_NAME = "forecasts"
 EXPORT_FILE = "forecast_results.json"
@@ -60,7 +61,7 @@ for medicine_id, group in df.groupby("medicineId"):
 
     for _, row in forecast.iterrows():
         forecast_results.append({
-            "medicineId": medicine_id,
+            "medicineId": ObjectId(medicine_id),
             "date": row["ds"].date().isoformat(),
             "predictedQty": max(0, round(row["yhat"])),
             "generatedAt": datetime.today().isoformat()
@@ -68,7 +69,14 @@ for medicine_id, group in df.groupby("medicineId"):
 
 # Step 4: Save forecast to file
 with open(EXPORT_FILE, "w") as f:
-    json.dump(forecast_results, f, indent=2)
+    json.dump([
+        {
+            "medicineId": str(f["medicineId"]),
+            "date": f["date"],
+            "predictedQty": f["predictedQty"],
+            "generatedAt": f["generatedAt"]
+        } for f in forecast_results
+    ], f, indent=2)
 
 print(f"📦 Forecast complete: {len(forecast_results)} predictions saved to {EXPORT_FILE}")
 
