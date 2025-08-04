@@ -30,11 +30,20 @@ export const useSalesApi = () => {
   return res.json();
 };
 
+ const getTopSellingMedicines = async (startDate: string, endDate: string) => {
+  const res = await authFetch(
+    `${baseUrl}/topSelling?startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}`
+  );
+  if (!res.ok) throw new Error("Failed to fetch top selling medicines");
+  return res.json();
+};
+
   return {
     getAllSales,
     getMonthlySummary,
     getLast3MonthsSummary,
     getTotalQuantitySold,
+    getTopSellingMedicines,
   };
 
   

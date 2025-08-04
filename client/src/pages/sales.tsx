@@ -4,8 +4,9 @@ import {
   Paper,
   Typography,
   Button,
-  CircularProgress,
+  CircularProgress,Card, CardContent,
 } from "@mui/material";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
@@ -21,8 +22,9 @@ export default function SalesPage() {
   const [totalQuantity, setTotalQuantity] = React.useState<number | null>(
     null
   );
+  const [topMedicines, setTopMedicines] = React.useState<{ _id: string, totalQuantitySold: number }[]>([]);
 
-  const { getTotalQuantitySold } = useSalesApi();
+  const { getTotalQuantitySold, getTopSellingMedicines } = useSalesApi();
 
   const fetchTotalQuantity = async () => {
     if (!startDate || !endDate) return;
@@ -41,47 +43,84 @@ export default function SalesPage() {
     }
   };
 
-  React.useEffect(() => {
-    fetchTotalQuantity();
-  }, []);
+  const fetchTopSelling = async () => {
+  if (!startDate || !endDate) return;
 
-  return (
-    <Box p={3}>
-      <Typography variant="h4" gutterBottom>
-        Sales Overview
-      </Typography>
+  setLoading(true);
+  try {
+    const data = await getTopSellingMedicines(
+      startDate.toISOString(),
+      endDate.toISOString()
+    );
+    setTopMedicines(data);
+  } catch (error) {
+    console.error("Failed to fetch top selling medicines", error);
+  } finally {
+    setLoading(false);
+  }
+};
 
-      <Paper elevation={3} sx={{ p: 3, mb: 4 }}>
-        <Typography variant="h6" gutterBottom>
-          Total Quantity Sold (Custom Date Range)
-        </Typography>
+    React.useEffect(() => {
+        fetchTotalQuantity();
+        fetchTopSelling();
+    }, []);
 
-        <LocalizationProvider dateAdapter={AdapterDayjs}>
-          <Box display="flex" alignItems="center" gap={2} mb={2}>
-            <DatePicker
-              label="Start Date"
-              value={startDate}
-              onChange={(newValue) => setStartDate(newValue)}
-            />
-            <DatePicker
-              label="End Date"
-              value={endDate}
-              onChange={(newValue) => setEndDate(newValue)}
-            />
-            <Button variant="contained" onClick={fetchTotalQuantity}>
-              Apply
-            </Button>
-          </Box>
-        </LocalizationProvider>
+    return (
+        <Box p={3}>
+            <Typography variant="h4" gutterBottom>
+                Sales Overview
+            </Typography>
+            <Typography variant="h4" gutterBottom>
 
-        {loading ? (
-          <CircularProgress />
-        ) : (
-          <Typography variant="h3">
-            {totalQuantity !== null ? totalQuantity : "—"}
-          </Typography>
-        )}
-      </Paper>
-    </Box>
-  );
+                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    <Box display="flex" alignItems="center" gap={2} mb={2}>
+                        <DatePicker
+                            label="Start Date"
+                            value={startDate}
+                            onChange={(newValue) => setStartDate(newValue)}
+                        />
+                        <DatePicker
+                            label="End Date"
+                            value={endDate}
+                            onChange={(newValue) => setEndDate(newValue)}
+                        />
+                        <Button variant="contained" onClick={() => { fetchTotalQuantity(); fetchTopSelling(); }}>
+                            Apply
+                        </Button>
+                    </Box>
+                </LocalizationProvider>
+            </Typography>
+
+            <Paper elevation={3} sx={{ p: 3, mb: 4 }}>
+                <Typography variant="h6" gutterBottom>
+                    Total Quantity Sold
+                </Typography>
+
+                {loading ? (
+                    <CircularProgress />
+                ) : (
+                    <Typography variant="h3">
+                        {totalQuantity !== null ? totalQuantity : "—"}
+                    </Typography>
+                )}
+            </Paper>
+            <Card sx={{ mt: 3 }}>
+                <CardContent>
+                    <Typography variant="h6" gutterBottom>
+                        Top Selling Medicines
+                    </Typography>
+                    <ResponsiveContainer width="100%" height={300}>
+                        <BarChart data={topMedicines}>
+                            <CartesianGrid strokeDasharray="3 3" />
+                            <XAxis dataKey="_id" />
+                            <YAxis />
+                            <Tooltip />
+                            <Bar dataKey="totalQuantitySold" fill="#1976d2" />
+                        </BarChart>
+                    </ResponsiveContainer>
+                </CardContent>
+            </Card>
+
+        </Box>
+    );
 }
