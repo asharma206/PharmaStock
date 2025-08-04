@@ -154,6 +154,33 @@ class SalesController {
 
     res.json(sales);
   }
+
+  static async getTotalQuantitySold(req,res){
+    const { startDate, endDate } = req.query;
+  if (!startDate || !endDate) {
+    return res.status(400).json({ message: "Start and end dates are required" });
+  }
+
+  const start = new Date(startDate);
+  const end = new Date(new Date(endDate).setDate(new Date(endDate).getDate() + 1)); // make end inclusive
+
+    const result = await Sale.aggregate([
+      {
+        $match: {
+          saleDate: { $gte: start, $lt: end },
+        },
+      },
+      {
+        $group: {
+          _id: null,
+          totalQuantity: { $sum: "$quantitySold" },
+        },
+      },
+    ]);
+
+    const totalQuantity = result.length > 0 ? result[0].totalQuantity : 0;
+    res.json({ totalQuantity });
+  }
 }
 
 module.exports = SalesController;

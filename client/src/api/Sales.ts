@@ -22,10 +22,19 @@ export const useSalesApi = () => {
     return res.json();
   };
 
+  const getTotalQuantitySold = async (startDate: string, endDate: string) => {
+  const res = await authFetch(
+    `${baseUrl}/totalQuantitySold?startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}`
+  );
+  if (!res.ok) throw new Error("Failed to fetch total quantity sold");
+  return res.json();
+};
+
   return {
     getAllSales,
     getMonthlySummary,
     getLast3MonthsSummary,
+    getTotalQuantitySold,
   };
 
   

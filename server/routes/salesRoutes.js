@@ -103,5 +103,26 @@ router.get(
 
 router.get("/export", SalesController.exportSales);
 
+/**
+ * @swagger
+ * /sales/totalQuantitySold?startDate=YYYY-MM-DD&endDate=YYYY-MM-DD:
+ *   get:
+ *     summary: Get Total Quantity Sold Over a Custom Date Range
+ *     tags: [Sales]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Gets Total Quantity Sold Over a Custom Date Range
+ *         content:
+ *           application/json:
+ *             
+ */
+router.get(
+    "/totalQuantitySold",
+    authenticateToken,
+    SalesController.getTotalQuantitySold,
+  );
+
 
 module.exports = router;
