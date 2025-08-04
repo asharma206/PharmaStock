@@ -1,10 +1,10 @@
 import * as React from "react";
 import {
-  Box,
-  Paper,
-  Typography,
-  Button,
-  CircularProgress,Card, CardContent,
+    Box,
+    Paper,
+    Typography,
+    Button,
+    CircularProgress, Card, CardContent, Grid
 } from "@mui/material";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, LineChart, Line } from "recharts";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
@@ -14,70 +14,70 @@ import dayjs, { Dayjs } from "dayjs";
 import { useSalesApi } from "../api/Sales";
 
 export default function SalesPage() {
-  const [startDate, setStartDate] = React.useState<Dayjs | null>(
-    dayjs().subtract(30, "day")
-  );
-  const [endDate, setEndDate] = React.useState<Dayjs | null>(dayjs());
-  const [loading, setLoading] = React.useState(true);
-  const [totalQuantity, setTotalQuantity] = React.useState<number | null>(
-    null
-  );
-  const [topMedicines, setTopMedicines] = React.useState<{ _id: string, totalQuantitySold: number }[]>([]);
-  const [dailySalesTrend, setDailySalesTrend] = React.useState<{ _id: string, totalQuantitySold: number }[]>([]);
-
-
-  const { getTotalQuantitySold, getTopSellingMedicines,getDailySalesTrend } = useSalesApi();
-
-  const fetchTotalQuantity = async () => {
-    if (!startDate || !endDate) return;
-
-    setLoading(true);
-    try {
-      const data = await getTotalQuantitySold(
-        startDate.toISOString(),
-        endDate.toISOString()
-      );
-      setTotalQuantity(data.totalQuantity);
-    } catch (error) {
-      console.error("Failed to fetch total quantity", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchTopSelling = async () => {
-  if (!startDate || !endDate) return;
-
-  setLoading(true);
-  try {
-    const data = await getTopSellingMedicines(
-      startDate.toISOString(),
-      endDate.toISOString()
+    const [startDate, setStartDate] = React.useState<Dayjs | null>(
+        dayjs().subtract(30, "day")
     );
-    setTopMedicines(data);
-  } catch (error) {
-    console.error("Failed to fetch top selling medicines", error);
-  } finally {
-    setLoading(false);
-  }
-};
-
-const fetchDailySalesTrend = async () => {
-  if (!startDate || !endDate) return;
-
-  setLoading(true);
-  try {
-    const data = await getDailySalesTrend(
-      startDate.toISOString(),
-      endDate.toISOString()
+    const [endDate, setEndDate] = React.useState<Dayjs | null>(dayjs());
+    const [loading, setLoading] = React.useState(true);
+    const [totalQuantity, setTotalQuantity] = React.useState<number | null>(
+        null
     );
-    setDailySalesTrend(data);
-  } catch (error) {
-    console.error("Failed to fetch daily sales trend", error);
-  } finally {
-    setLoading(false);
-  }
-};
+    const [topMedicines, setTopMedicines] = React.useState<{ _id: string, totalQuantitySold: number }[]>([]);
+    const [dailySalesTrend, setDailySalesTrend] = React.useState<{ _id: string, totalQuantitySold: number }[]>([]);
+
+
+    const { getTotalQuantitySold, getTopSellingMedicines, getDailySalesTrend } = useSalesApi();
+
+    const fetchTotalQuantity = async () => {
+        if (!startDate || !endDate) return;
+
+        setLoading(true);
+        try {
+            const data = await getTotalQuantitySold(
+                startDate.toISOString(),
+                endDate.toISOString()
+            );
+            setTotalQuantity(data.totalQuantity);
+        } catch (error) {
+            console.error("Failed to fetch total quantity", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const fetchTopSelling = async () => {
+        if (!startDate || !endDate) return;
+
+        setLoading(true);
+        try {
+            const data = await getTopSellingMedicines(
+                startDate.toISOString(),
+                endDate.toISOString()
+            );
+            setTopMedicines(data);
+        } catch (error) {
+            console.error("Failed to fetch top selling medicines", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const fetchDailySalesTrend = async () => {
+        if (!startDate || !endDate) return;
+
+        setLoading(true);
+        try {
+            const data = await getDailySalesTrend(
+                startDate.toISOString(),
+                endDate.toISOString()
+            );
+            setDailySalesTrend(data);
+        } catch (error) {
+            console.error("Failed to fetch daily sales trend", error);
+        } finally {
+            setLoading(false);
+        }
+    };
 
     React.useEffect(() => {
         fetchTotalQuantity();
@@ -94,7 +94,7 @@ const fetchDailySalesTrend = async () => {
             <Typography variant="h4" gutterBottom>
 
                 <LocalizationProvider dateAdapter={AdapterDayjs}>
-                    <Box display="flex" alignItems="center" gap={2} mb={2}>
+                    <Box display="flex" alignItems="center" gap={4} mb={2}>
                         <DatePicker
                             label="Start Date"
                             value={startDate}
@@ -105,59 +105,64 @@ const fetchDailySalesTrend = async () => {
                             value={endDate}
                             onChange={(newValue) => setEndDate(newValue)}
                         />
-                        <Button variant="contained" onClick={() => { fetchTotalQuantity(); fetchTopSelling(); fetchDailySalesTrend();}}>
+                        <Button variant="contained" onClick={() => { fetchTotalQuantity(); fetchTopSelling(); fetchDailySalesTrend(); }}>
                             Apply
                         </Button>
                     </Box>
                 </LocalizationProvider>
             </Typography>
 
-            <Paper elevation={3} sx={{ p: 3, mb: 4 }}>
-                <Typography variant="h6" gutterBottom>
-                    Total Quantity Sold
-                </Typography>
+            <Grid container spacing={2}>
+                <Grid size={1.2}>
+                    <Paper elevation={3} sx={{ p: 3, mb: 4 }}>
+                        <Typography variant="h6" gutterBottom>
+                            Total Sold
+                        </Typography>
 
-                {loading ? (
-                    <CircularProgress />
-                ) : (
-                    <Typography variant="h3">
-                        {totalQuantity !== null ? totalQuantity : "—"}
-                    </Typography>
-                )}
-            </Paper>
+                        {loading ? (
+                            <CircularProgress />
+                        ) : (
+                            <Typography variant="h3">
+                                {totalQuantity !== null ? totalQuantity : "—"}
+                            </Typography>
+                        )}
+                    </Paper>
+                </Grid>
+                <Grid size={10.8}>
+                    <Card>
+                        <CardContent>
+                            <Typography variant="h6" gutterBottom>
+                                Top Selling Medicines
+                            </Typography>
+                            <ResponsiveContainer width="100%" height={200}>
+                                <BarChart data={topMedicines}>
+                                    <CartesianGrid strokeDasharray="3 3" />
+                                    <XAxis dataKey="_id" />
+                                    <YAxis />
+                                    <Tooltip />
+                                    <Bar dataKey="totalQuantitySold" fill="#1976d2" />
+                                </BarChart>
+                            </ResponsiveContainer>
+                        </CardContent>
+                    </Card>
+                </Grid>
+            </Grid>
             <Card sx={{ mt: 3 }}>
                 <CardContent>
                     <Typography variant="h6" gutterBottom>
-                        Top Selling Medicines
+                        Daily Sales Trend
                     </Typography>
                     <ResponsiveContainer width="100%" height={300}>
-                        <BarChart data={topMedicines}>
+                        <LineChart data={dailySalesTrend}>
                             <CartesianGrid strokeDasharray="3 3" />
                             <XAxis dataKey="_id" />
                             <YAxis />
                             <Tooltip />
-                            <Bar dataKey="totalQuantitySold" fill="#1976d2" />
-                        </BarChart>
+                            <Line dataKey="totalQuantitySold" fill="#82ca9d" />
+                        </LineChart>
                     </ResponsiveContainer>
                 </CardContent>
             </Card>
-
-<Card sx={{ mt: 3 }}>
-  <CardContent>
-    <Typography variant="h6" gutterBottom>
-      Daily Sales Trend
-    </Typography>
-    <ResponsiveContainer width="100%" height={300}>
-      <LineChart data={dailySalesTrend}>
-        <CartesianGrid strokeDasharray="3 3" />
-        <XAxis dataKey="_id" />
-        <YAxis />
-        <Tooltip />
-        <Line dataKey="totalQuantitySold" fill="#82ca9d" />
-      </LineChart>
-    </ResponsiveContainer>
-  </CardContent>
-</Card>
         </Box>
     );
 }
