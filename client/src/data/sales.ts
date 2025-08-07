@@ -7,7 +7,7 @@ import { useAuthFetch } from "../hooks/useAuthFetch";
 
 export interface Sale extends DataModel {
   id: string;
-  medicine: string;
+  medicineId: string;
   quantitySold: number;
   saleDate: string;
 }
@@ -16,9 +16,33 @@ export const useSalesDataSource = (): DataSource<Sale> => {
   const authFetch = useAuthFetch();
   const baseUrl = `${import.meta.env.VITE_API_BASE_URL}/sales`;
 
+  const [medicineOptions, setMedicineOptions] = React.useState<
+    { label: string; value: string }[]
+  >([]);
+
+  React.useEffect(() => {
+    const fetchOptions = async () => {
+      const res = await authFetch(
+        `${import.meta.env.VITE_API_BASE_URL}/medicines`,
+      );
+      if (!res.ok) return;
+      const meds = await res.json();
+      setMedicineOptions(
+        meds.map((m: any) => ({ label: m.name, value: m._id })),
+      );
+    };
+    fetchOptions();
+  }, []);
+
   return {
     fields: [
-      { field: "medicine", headerName: "Medicine", width: 200 },
+      {
+        field: "medicineId",
+        headerName: "Medicine",
+        width: 200,
+        type: "singleSelect",
+        valueOptions: medicineOptions,
+      },
       { field: "quantitySold", headerName: "Qty", type: "number", width: 100 },
       {
         field: "saleDate",
@@ -36,7 +60,8 @@ export const useSalesDataSource = (): DataSource<Sale> => {
 
       let items = rawItems.map((item: any) => ({
         id: item._id,
-        medicine: item.medicineId?.name || "Unknown",
+        medicineId: item.medicineId?._id || item.medicineId,
+        medicineLabel: item.medicineId?.name || "Unknown",
         quantitySold: item.quantitySold,
         saleDate: item.saleDate,
       }));
@@ -49,13 +74,19 @@ export const useSalesDataSource = (): DataSource<Sale> => {
             const itemValue = item[field];
             switch (operator) {
               case "contains":
-                return String(itemValue).toLowerCase().includes(String(value).toLowerCase());
+                return String(itemValue)
+                  .toLowerCase()
+                  .includes(String(value).toLowerCase());
               case "equals":
                 return itemValue === value;
               case "startsWith":
-                return String(itemValue).toLowerCase().startsWith(String(value).toLowerCase());
+                return String(itemValue)
+                  .toLowerCase()
+                  .startsWith(String(value).toLowerCase());
               case "endsWith":
-                return String(itemValue).toLowerCase().endsWith(String(value).toLowerCase());
+                return String(itemValue)
+                  .toLowerCase()
+                  .endsWith(String(value).toLowerCase());
               case ">":
                 return Number(itemValue) > Number(value);
               case "<":
@@ -93,7 +124,8 @@ export const useSalesDataSource = (): DataSource<Sale> => {
       const item = await res.json();
       return {
         id: item._id,
-        medicine: item.medicineId?.name || "Unknown",
+        medicineId: item.medicineId?._id || item.medicineId,
+        medicineLabel: item.medicineId?.name || "Unknown",
         quantitySold: item.quantitySold,
         saleDate: item.saleDate,
       };
@@ -114,7 +146,7 @@ export const useSalesDataSource = (): DataSource<Sale> => {
         saleDate: item.saleDate,
       };
     },
-    
+
     updateOne: async (id, data) => {
       const res = await authFetch(`${baseUrl}/${id}`, {
         method: "PUT",
@@ -130,7 +162,7 @@ export const useSalesDataSource = (): DataSource<Sale> => {
         saleDate: item.saleDate,
       };
     },
-    
+
     deleteOne: async (id) => {
       const res = await authFetch(`${baseUrl}/${id}`, {
         method: "DELETE",
