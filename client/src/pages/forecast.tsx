@@ -35,21 +35,24 @@ export default function ForecastsPage() {
   }, []);
 
   const columns: GridColDef[] = [
-    { field: "name", headerName: "Medicine", flex: 1, headerAlign: "left" },
-    { field: "next30dAvg", headerName: "30-Day Avg", type: "number", width: 130, align: "left" },
-    { field: "maxDay", headerName: "Peak Qty", width: 110, align: "left" },
-    { field: "minDay", headerName: "Min Qty", width: 110, align: "left" },
+    { field: "name", headerName: "Medicine", flex: 2, headerAlign: "left", width: 200 },
+    { field: "next30dAvg", headerName: "30-Day Avg", type: "number", align: "left" , flex: 1, headerAlign: "left"},
+    { field: "maxDay", headerName: "Peak Qty", align: "left" , flex: 1, headerAlign: "left"},
+    { field: "minDay", headerName: "Min Qty", align: "left" , flex: 1, headerAlign: "left"},
     {
       field: "recommendedRestock",
       headerName: "Restock?",
-      width: 130,
+      flex: 1,
+      headerAlign: "left",
       renderCell: ({ value }) =>
         value ? <Chip label="Yes" color="error" /> : <Chip label="No" color="success" />,
     },
     {
       field: "actions",
       headerName: "Actions",
-      width: 120,
+      align: "left",
+      flex: 1,
+      headerAlign: "left",
       renderCell: ({ row }) => (
         <Button variant="outlined" size="small" onClick={() => setSelected(row)}>
           View
