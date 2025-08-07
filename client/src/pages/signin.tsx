@@ -23,6 +23,12 @@ export default function SignIn() {
 
   return (
     <SignInPage
+      sx={{
+        backgroundImage: "url('/background.png')",
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundRepeat: "no-repeat",
+      }}
       providers={[
         { id: "google", name: "Google" },
         { id: "credentials", name: "Credentials" },

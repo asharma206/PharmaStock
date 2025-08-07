@@ -112,6 +112,7 @@ const NAVIGATION: Navigation = [
 
 const BRANDING = {
   title: "PharmaStock",
+  logo: <img src="/pharmastock.png" alt="PharmaStock" />,
 };
 
 const AUTHENTICATION: Authentication = {
