@@ -35,10 +35,10 @@ export default function ForecastsPage() {
   }, []);
 
   const columns: GridColDef[] = [
-    { field: "name", headerName: "Medicine", flex: 1 },
-    { field: "next30dAvg", headerName: "30-Day Avg", type: "number", width: 130 },
-    { field: "maxDay", headerName: "Peak Qty", width: 110 },
-    { field: "minDay", headerName: "Min Qty", width: 110 },
+    { field: "name", headerName: "Medicine", flex: 1, headerAlign: "left" },
+    { field: "next30dAvg", headerName: "30-Day Avg", type: "number", width: 130, align: "left" },
+    { field: "maxDay", headerName: "Peak Qty", width: 110, align: "left" },
+    { field: "minDay", headerName: "Min Qty", width: 110, align: "left" },
     {
       field: "recommendedRestock",
       headerName: "Restock?",
