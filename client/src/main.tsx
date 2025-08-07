@@ -14,6 +14,7 @@ import UserManagementPage from "./pages/userManagement";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
 import ForecastPage from "./pages/forecast";
 import SalesPage from "./pages/sales";
+import SalesCrudPage from "./pages/salesCrudPage";
 
 const theme = createTheme({
   palette: {
@@ -93,6 +94,10 @@ const router = createBrowserRouter([
             path: "sales",
             Component: SalesPage,
           },
+          {
+            path: "sales/:saleId?/*",
+            Component: SalesCrudPage,
+          }
         ],
       },
       {

@@ -2,6 +2,42 @@ const Sale = require("../models/Sale");
 const Medicine = require("../models/Medicine");
 
 class SalesController {
+  static async getOne(req, res) {
+    try {
+      const sale = await Sale.findById(req.params.id).populate(
+        "medicineId",
+        "name",
+      );
+      if (!sale) return res.status(404).send("Sale not found");
+      res.json(sale);
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  }
+
+  static async update(req, res) {
+    try {
+      const { medicineId, quantitySold, saleDate } = req.body;
+      const sale = await Sale.findByIdAndUpdate(
+        req.params.id,
+        { medicineId, quantitySold, saleDate },
+        { new: true },
+      );
+      if (!sale) return res.status(404).send("Sale not found");
+      res.json(sale);
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  }
+
+  static async delete(req, res) {
+    try {
+      await Sale.findByIdAndDelete(req.params.id);
+      res.send("Sale deleted");
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  }
   static async recordSale(req, res) {
     try {
       const { medicineId, quantitySold, saleDate } = req.body;
@@ -95,18 +131,18 @@ class SalesController {
         $match: {
           saleDate: {
             $gte: start,
-            $lt: end
-          }
-        }
+            $lt: end,
+          },
+        },
       },
       {
         $group: {
           _id: {
             year: { $year: "$saleDate" },
-            month: { $month: "$saleDate" }
+            month: { $month: "$saleDate" },
           },
-          totalQuantitySold: { $sum: "$quantitySold" }
-        }
+          totalQuantitySold: { $sum: "$quantitySold" },
+        },
       },
       {
         $project: {
@@ -119,19 +155,18 @@ class SalesController {
                 $cond: [
                   { $lt: ["$_id.month", 10] },
                   { $concat: ["0", { $toString: "$_id.month" }] },
-                  { $toString: "$_id.month" }
-                ]
-              }
-            ]
+                  { $toString: "$_id.month" },
+                ],
+              },
+            ],
           },
-          pv: "$totalQuantitySold"
-        }
+          pv: "$totalQuantitySold",
+        },
       },
-      { $sort: { name: 1 } }
+      { $sort: { name: 1 } },
     ]);
 
     res.json(summary);
-
   }
 
   static async exportSales(req, res) {
@@ -158,11 +193,15 @@ class SalesController {
   static async getTotalQuantitySold(req, res) {
     const { startDate, endDate } = req.query;
     if (!startDate || !endDate) {
-      return res.status(400).json({ message: "Start and end dates are required" });
+      return res
+        .status(400)
+        .json({ message: "Start and end dates are required" });
     }
 
     const start = new Date(startDate);
-    const end = new Date(new Date(endDate).setDate(new Date(endDate).getDate() + 1)); // make end inclusive
+    const end = new Date(
+      new Date(endDate).setDate(new Date(endDate).getDate() + 1),
+    ); // make end inclusive
 
     const result = await Sale.aggregate([
       {
@@ -185,11 +224,15 @@ class SalesController {
   static async getTopSellingMedicines(req, res) {
     const { startDate, endDate } = req.query;
     if (!startDate || !endDate) {
-      return res.status(400).json({ message: "Start and end dates are required" });
+      return res
+        .status(400)
+        .json({ message: "Start and end dates are required" });
     }
 
     const start = new Date(startDate);
-    const end = new Date(new Date(endDate).setDate(new Date(endDate).getDate() + 1)); // make end inclusive
+    const end = new Date(
+      new Date(endDate).setDate(new Date(endDate).getDate() + 1),
+    ); // make end inclusive
 
     const result = await Sale.aggregate([
       {
@@ -221,11 +264,15 @@ class SalesController {
   static async getDailySalesTrend(req, res) {
     const { startDate, endDate } = req.query;
     if (!startDate || !endDate) {
-      return res.status(400).json({ message: "Start and end dates are required" });
+      return res
+        .status(400)
+        .json({ message: "Start and end dates are required" });
     }
 
     const start = new Date(startDate);
-    const end = new Date(new Date(endDate).setDate(new Date(endDate).getDate() + 1)); // make end inclusive
+    const end = new Date(
+      new Date(endDate).setDate(new Date(endDate).getDate() + 1),
+    ); // make end inclusive
 
     const result = await Sale.aggregate([
       {

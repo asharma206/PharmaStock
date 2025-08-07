@@ -4,6 +4,7 @@ const authenticateToken = require("../middleware/authMiddleware");
 const authorizeAdmin = require("../middleware/authorizeAdmin");
 const router = express.Router();
 
+
 /**
  * @swagger
  * /sales:
@@ -131,6 +132,10 @@ router.get("/topSelling",
 router.get("/dailySalesTrend",
   authenticateToken,
   SalesController.getDailySalesTrend);
+
+router.get("/:id", authenticateToken, SalesController.getOne);
+router.put("/:id", authenticateToken, SalesController.update);
+router.delete("/:id", authenticateToken, SalesController.delete);
 
 
 module.exports = router;

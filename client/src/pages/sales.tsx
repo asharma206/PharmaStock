@@ -12,6 +12,8 @@ import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs, { Dayjs } from "dayjs";
 import { useSalesApi } from "../api/Sales";
+import { Crud } from "@toolpad/core/Crud";
+import { useSalesDataSource, salesCache, Sale } from "../data/sales";
 
 export default function SalesPage() {
     const [startDate, setStartDate] = React.useState<Dayjs | null>(
@@ -85,6 +87,8 @@ export default function SalesPage() {
         fetchDailySalesTrend();
 
     }, []);
+
+    const salesDataSource = useSalesDataSource();
 
     return (
         <Box p={3}>
@@ -163,6 +167,20 @@ export default function SalesPage() {
                     </ResponsiveContainer>
                 </CardContent>
             </Card>
+
+            <Box mt={4}>
+                <Crud<Sale>
+                    dataSource={salesDataSource}
+                    dataSourceCache={salesCache}
+                    rootPath="/sales"
+                    initialPageSize={10}
+                    pageTitles={{
+                        show: "Sale Record",
+                        create: "New Sale",
+                        edit: "Edit Sale",
+                    }}
+                />
+            </Box>
         </Box>
     );
 }
