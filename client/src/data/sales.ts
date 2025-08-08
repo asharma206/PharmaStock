@@ -39,17 +39,19 @@ export const useSalesDataSource = (): DataSource<Sale> => {
       {
         field: "medicineId",
         headerName: "Medicine",
-        width: 200,
         type: "singleSelect",
         valueOptions: medicineOptions,
+        flex: 2,
       },
-      { field: "quantitySold", headerName: "Qty", type: "number", width: 100 },
+      { field: "quantitySold", headerName: "Qty", type: "number", flex: 1, headerAlign: "left", align: "left" },
       {
         field: "saleDate",
         headerName: "Date",
         type: "date",
         valueGetter: (value) => value && new Date(value),
-        width: 160,
+        flex: 1,
+        headerAlign: "left",
+        align: "left",
       },
     ],
 

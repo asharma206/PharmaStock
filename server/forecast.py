@@ -22,23 +22,19 @@ HEADERS = {
     # "Authorization": "Bearer <YOUR_TOKEN>"
 }
 
-# Step 1: Fetch sales data
-print("🔄 Fetching sales data...")
+print("Fetching sales data...")
 response = requests.get(SALES_API_URL, headers=HEADERS)
 response.raise_for_status()
 sales_data = response.json()
 
-# Step 2: Load into DataFrame
 df = pd.DataFrame(sales_data)
 df["saleDate"] = pd.to_datetime(df["saleDate"]).dt.tz_localize(None)
 
-# Optional: limit to recent 180 days
 cutoff = pd.to_datetime("today") - pd.Timedelta(days=180)
 df = df[df["saleDate"] >= cutoff]
 
 forecast_results = []
 
-# Step 3: Forecast per medicine
 for medicine_id, group in df.groupby("medicineId"):
     daily = group.groupby("saleDate").agg({"quantitySold": "sum"}).reset_index()
     daily = daily.rename(columns={"saleDate": "ds", "quantitySold": "y"})
@@ -67,7 +63,6 @@ for medicine_id, group in df.groupby("medicineId"):
             "generatedAt": datetime.today().isoformat()
         })
 
-# Step 4: Save forecast to file
 with open(EXPORT_FILE, "w") as f:
     json.dump([
         {
@@ -78,10 +73,9 @@ with open(EXPORT_FILE, "w") as f:
         } for f in forecast_results
     ], f, indent=2)
 
-print(f"📦 Forecast complete: {len(forecast_results)} predictions saved to {EXPORT_FILE}")
+print(f"Forecast complete: {len(forecast_results)} predictions saved to {EXPORT_FILE}")
 
-# Step 5: Write directly to MongoDB
-print("📝 Inserting into MongoDB...")
+print("Inserting into MongoDB...")
 
 client = MongoClient(MONGODB_URI)
 db = client[DB_NAME]
@@ -97,4 +91,4 @@ operations = [
 ]
 
 result = collection.bulk_write(operations)
-print(f"✅ Forecasts saved to DB: {result.upserted_count} upserted, {result.modified_count} modified")
+print(f"Forecasts saved to DB: {result.upserted_count} upserted, {result.modified_count} modified")

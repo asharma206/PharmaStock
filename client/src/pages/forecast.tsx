@@ -38,7 +38,6 @@ export default function ForecastsPage() {
     { field: "name", headerName: "Medicine", flex: 2, headerAlign: "left", width: 200 },
     { field: "next30dAvg", headerName: "30-Day Avg", type: "number", align: "left" , flex: 1, headerAlign: "left"},
     { field: "maxDay", headerName: "Peak Qty", align: "left" , flex: 1, headerAlign: "left"},
-    { field: "minDay", headerName: "Min Qty", align: "left" , flex: 1, headerAlign: "left"},
     {
       field: "recommendedRestock",
       headerName: "Restock?",
